@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v1.8';
+  const VERSION = 'v1.8.1';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -57,7 +57,7 @@
   // ---------- 多设备同步 ----------
   let redraw = null; // 当前页面（首页/地图/车库）的重画函数，同步拿到新进度时用
   function syncNow() {
-    if (!window.Sync || !Sync.enabled) return Promise.resolve(null);
+    if (!window.Sync) return Promise.resolve(null);  // 没填密钥也会从云端取回进度（只读）
     return Sync.sync(() => S, (m) => { S = m; migrate(); save(); }, () => {
       if (!run && !document.querySelector('.modal') && redraw) redraw();
     });
@@ -747,7 +747,10 @@
   }
   function syncStatus() {
     if (!window.Sync) return '同步功能还在加载，请关掉游戏重新打开。';
-    if (!Sync.enabled) return '未开启：现在每台设备的进度是分开的。';
+    if (!Sync.enabled) {
+      const p = Sync.lastPull;
+      return '只读：会自动从云端取回进度，但这台设备的新进度不会上传。粘贴密钥后可以双向同步。' + (p ? (p.ok ? '（上次取回成功）' : `（上次取回失败：${p.err}）`) : '');
+    }
     const l = Sync.last;
     if (!l) return '已开启，还没同步过。';
     const t = new Date(l.at), hm = `${t.getMonth() + 1}月${t.getDate()}日 ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;

@@ -57,13 +57,14 @@
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
     return fetch(url, { ...opt, cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(t));
   }
-  const headers = () => ({ Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' });
+  // 读取不需要密钥（私密 Gist 知道地址就能读）；上传必须有密钥
+  const headers = () => (cfg.token ? { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' });
 
   let busy = null;
   // get(): 取当前进度；set(s): 写回本机；onChanged(): 别的设备有新进度时刷新界面
   function sync(get, set, onChanged) {
-    if (!cfg.token) return Promise.resolve({ ok: false, err: '未设置' });
     if (busy) return busy;
+    const canWrite = !!cfg.token;
     busy = (async () => {
       try {
         const r = await fetchT(API, { headers: headers() });
@@ -77,16 +78,20 @@
         const merged = merge(local, remote);
         const changed = strip(merged) !== strip(local);
         if (changed) set(merged);
-        if (strip(merged) !== strip(remote)) {
+        if (canWrite && strip(merged) !== strip(remote)) {
           const p = await fetchT(API, { method: 'PATCH', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ files: { [FILE]: { content: JSON.stringify(merged) } } }) });
           if (!p.ok) throw new Error(p.status === 401 ? '密钥无效（可能复制不完整或已过期）' : p.status === 403 || p.status === 404 ? '密钥没有写入 Gist 的权限' : '上传失败 ' + p.status);
         }
-        cfg.last = { ok: true, at: Date.now() }; saveCfg();
+        const res = { ok: true, at: Date.now() };
+        if (canWrite) cfg.last = res; else cfg.pull = res;
+        saveCfg();
         if (changed && onChanged) onChanged();
-        return cfg.last;
+        return res;
       } catch (e) {
-        cfg.last = { ok: false, at: Date.now(), err: e.name === 'AbortError' ? '网络超时' : (e.message || '网络错误') }; saveCfg();
-        return cfg.last;
+        const res = { ok: false, at: Date.now(), err: e.name === 'AbortError' ? '网络超时' : (e.message || '网络错误') };
+        if (canWrite) cfg.last = res; else cfg.pull = res;
+        saveCfg();
+        return res;
       } finally { busy = null; }
     })();
     return busy;
@@ -103,6 +108,7 @@
     get enabled() { return !!cfg.token; },
     get token() { return cfg.token || ''; },
     get last() { return cfg.last || null; },
+    get lastPull() { return cfg.pull || null; },
     setToken(t) { cfg.token = (t || '').trim(); cfg.last = null; saveCfg(); },
     clear() { cfg = {}; saveCfg(); },
   };
