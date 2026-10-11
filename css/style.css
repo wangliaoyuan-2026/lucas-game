@@ -476,3 +476,6 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .newcar { gap: 3vmin; }
 .newcar > span:last-child { font-size: max(16px, 3.8vmin); }
 .newcar .postcard, .newcar .magnet { animation: bob 1.4s ease-in-out infinite; }
+.veh-art > span { display: inline-block; }
+.rainbow { animation: rainbowCar 2.5s linear infinite; }
+@keyframes rainbowCar { to { filter: hue-rotate(360deg) saturate(1.6); } }

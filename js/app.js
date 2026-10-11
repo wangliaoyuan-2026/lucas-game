@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v1.8.1';
+  const VERSION = 'v1.8.2';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -647,7 +647,7 @@
     hanzi: { list: () => POSTCARDS, owned: () => S.cards, word: '张动物明信片', say: (r) => [`你获得了一张动物明信片：${r.name}！`], label: (r) => r.name },
     english: { list: () => MAGNETS, owned: () => S.magnets, word: '个冰箱贴', say: (r) => [`你获得了一个冰箱贴：${r.place}，${r.name}！`], label: (r) => `${r.place} · ${r.name}` },
   };
-  const rewardArt = (kind, r, small) => kind === 'math' ? `<span class="veh-art">${r.e}</span>`
+  const rewardArt = (kind, r, small) => kind === 'math' ? `<span class="veh-art"><span class="${r.rb ? 'rainbow' : ''}" ${r.fl ? `style="filter:${r.fl}"` : ''}>${r.e}</span></span>`
     : kind === 'hanzi' ? `<span class="postcard ${small ? 'sm' : ''}" style="--bg:${r.bg}"><span class="stamp">${r.e}</span><span class="pc-e">${r.e}</span><span class="pc-name">${r.name}</span>${small ? '' : `<span class="pc-home">住在：${r.home}</span>`}</span>`
       : `<span class="magnet ${small ? 'sm' : ''}" style="--c:${r.color}"><span class="mg-flag">${r.flag}</span><span class="mg-e">${r.e}</span><span class="mg-place">${r.place}</span>${small ? '' : `<span class="mg-name">${r.name}</span>`}</span>`;
 
