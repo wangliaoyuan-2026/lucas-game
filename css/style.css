@@ -479,3 +479,19 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .veh-art > span { display: inline-block; }
 .rainbow { animation: rainbowCar 2.5s linear infinite; }
 @keyframes rainbowCar { to { filter: hue-rotate(360deg) saturate(1.6); } }
+
+/* =================== 数学新题型：钟表、人民币、找规律 =================== */
+.qvis { display: flex; justify-content: center; }
+.qvis .clock { width: max(150px, 30vmin); height: auto; filter: drop-shadow(0 1vmin 1vmin rgba(0, 0, 0, .12)); }
+.qvis .money { height: max(70px, 15vmin); width: auto; max-width: 100%; }
+.qtext.small { font-size: max(22px, 5.4vmin); }
+.qtext.pattern { font-size: max(30px, 7vmin); white-space: normal; letter-spacing: .1em; line-height: 1.4; }
+.qcard.has-hint .qvis .clock { width: max(110px, 20vmin); }
+.qcard.has-hint .qtext.pattern { font-size: max(24px, 5.6vmin); }
+.choices.txt .choice b { font-size: max(20px, 5.4vmin); }
+.qvis .clock { width: max(124px, 23vmin); }
+.choices.txt .choice b { font-size: max(18px, 4.6vmin); white-space: nowrap; }
+.qcard.txt { gap: 1.2vmin; }
+.qvis .money { height: max(96px, 21vmin); }
+.qtext.word { font-size: max(22px, 5.2vmin); white-space: normal; line-height: 1.5; max-width: 34em; }
+.qcard.has-hint .qtext.word { font-size: max(18px, 4vmin); }

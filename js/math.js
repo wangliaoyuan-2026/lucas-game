@@ -216,7 +216,140 @@
     },
   };
 
-  const NAMES = { add: '加法', sub: '减法', mul: '乘法', div: '除法', missing: '填空', compare: '比大小', word: '应用题' };
+  // ---------- 认钟表 ----------
+  function clockSVG(h, m) {
+    const ang = (deg, len) => { const r = (deg - 90) * Math.PI / 180; return [60 + len * Math.cos(r), 60 + len * Math.sin(r)]; };
+    const nums = Array.from({ length: 12 }, (_, i) => { const [x, y] = ang((i + 1) * 30, 42); return `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#4e342e">${i + 1}</text>`; }).join('');
+    const ticks = Array.from({ length: 60 }, (_, i) => { const [x1, y1] = ang(i * 6, i % 5 ? 52 : 49), [x2, y2] = ang(i * 6, 54); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8d6e63" stroke-width="${i % 5 ? 0.8 : 1.6}"/>`; }).join('');
+    const [hx, hy] = ang((h % 12) * 30 + m * 0.5, 27), [mx, my] = ang(m * 6, 40);
+    return `<svg class="clock" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" fill="#fff" stroke="#ff8a3d" stroke-width="5"/>${ticks}${nums}
+      <line x1="60" y1="60" x2="${hx}" y2="${hy}" stroke="#d84315" stroke-width="5" stroke-linecap="round"/>
+      <line x1="60" y1="60" x2="${mx}" y2="${my}" stroke="#1e88e5" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="4" fill="#4e342e"/></svg>`;
+  }
+  const tLabel = (h, m) => (m === 0 ? `${h} 点` : m === 30 ? `${h} 点半` : `${h} 点 ${m} 分`);
+  T.clock = {
+    params(d) {
+      const h = R(1, 12);
+      if (d === 1) return { h, m: 0 };
+      if (d === 2) return { h, m: pick([0, 30, 30]) };
+      if (d === 3) return { h, m: pick([15, 45, 30, 0, 5, 10, 20, 40, 50]) };
+      return { h, m: pick([0, 30]), add: R(1, 4) };
+    },
+    build({ h, m, add }, d) {
+      if (d === 4) {
+        const h2 = ((h + add - 1) % 12) + 1, ans = tLabel(h2, m);
+        const opts = new Set([ans]);
+        [h2 + 1, h2 - 1, h, h2 + 2].forEach((x) => { if (opts.size < 4) opts.add(tLabel(((x - 1 + 12) % 12) + 1, m)); });
+        return { kind: 'txt', svg: clockSVG(h, m), text: `再过 ${add} 小时是几点？`, textClass: 'small', speak: `钟表上现在是${tLabel(h, m).replace(/ /g, '')}，再过 ${add} 个小时是几点？`,
+          answer: ans, choices: shuffle([...opts]), hint: { say: `现在是${tLabel(h, m).replace(/ /g, '')}，短针往前走 ${add} 格。` } };
+      }
+      const ans = tLabel(h, m), opts = new Set([ans]);
+      const near = [[h % 12 + 1, m], [(h + 10) % 12 + 1, m], [m === 0 ? h : h, m === 0 ? 30 : 0], [h, (m + 15) % 60], [((h + 5) % 12) + 1, m]];
+      for (const [x, y] of shuffle(near)) { if (opts.size >= 4) break; opts.add(tLabel(x, y)); }
+      return {
+        kind: 'txt', svg: clockSVG(h, m), text: '现在是几点？', textClass: 'small', speak: '看钟表，现在是几点？', answer: ans, choices: shuffle([...opts]),
+        hint: { say: m === 0 ? '短短的红针指着几，就是几点。长长的蓝针指着 12，就是整点。' : m === 30 ? '长长的蓝针指着 6，就是半点；短针刚走过几，就是几点半。' : '长针每走一大格是 5 分钟。数一数长针走了几大格。' },
+      };
+    },
+  };
+
+  // ---------- 人民币 ----------
+  const COIN = { '1角': { v: 1, c: '#cfd8dc', r: 13 }, '5角': { v: 5, c: '#ffd54f', r: 15 }, '1元': { v: 10, c: '#e0e0e0', r: 18 } };
+  const NOTE = { '5元': { v: 50, c: '#ba68c8' }, '10元': { v: 100, c: '#4fc3f7' }, '20元': { v: 200, c: '#a1887f' }, '50元': { v: 500, c: '#81c784' } };
+  function moneySVG(items) {
+    let x = 6, out = '';
+    items.forEach((k) => {
+      if (COIN[k]) { const c = COIN[k]; out += `<g><circle cx="${x + c.r}" cy="40" r="${c.r}" fill="${c.c}" stroke="#9e9e9e" stroke-width="1.5"/><text x="${x + c.r}" y="${44}" text-anchor="middle" font-size="${c.r > 15 ? 11 : 9}" font-weight="800" fill="#5d4037">${k}</text></g>`; x += c.r * 2 + 6; }
+      else { const n = NOTE[k]; out += `<g><rect x="${x}" y="20" width="62" height="40" rx="4" fill="${n.c}" stroke="rgba(0,0,0,.25)"/><rect x="${x + 4}" y="24" width="54" height="32" rx="2" fill="none" stroke="rgba(255,255,255,.6)"/><text x="${x + 31}" y="46" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${k}</text></g>`; x += 68; }
+    });
+    return `<svg class="money" viewBox="0 0 ${x} 80">${out}</svg>`;
+  }
+  const yuanLabel = (jiao) => { const y = Math.floor(jiao / 10), j = jiao % 10; return y && j ? `${y} 元 ${j} 角` : y ? `${y} 元` : `${j} 角`; };
+  function moneyChoices(ans, step) {
+    const set = new Set([ans]);
+    for (const dlt of shuffle([step, -step, 2 * step, -2 * step, 5, -5, 10, -10])) { if (set.size >= 4) break; if (ans + dlt > 0) set.add(ans + dlt); }
+    return shuffle([...set]).map(yuanLabel);
+  }
+  T.money = {
+    params(d) {
+      if (d === 1) { const pool = ['1元', '1元', '5元', '10元', '20元']; return { items: Array.from({ length: R(2, 4) }, () => pick(pool)) }; }
+      if (d === 2) { const pool = ['1元', '5角', '1角', '1元', '5角']; return { items: Array.from({ length: R(2, 4) }, () => pick(pool)) }; }
+      const kind = pick(['buy', 'change', 'buy2']);
+      if (kind === 'buy') return { kind, p: R(2, 9), n: R(2, 4), it: pick(['🍎 苹果', '🍦 冰淇淋', '🚗 玩具车', '🧃 果汁']) };
+      if (kind === 'buy2') { const a = R(2, 9), b = R(2, 9); return { kind, a, b, ia: pick(['🍞 面包', '🥛 牛奶']), ib: pick(['🍌 香蕉', '🍪 饼干']) }; }
+      return { kind, pay: pick([10, 20]), cost: R(3, 9) };
+    },
+    build(p, d) {
+      if (d <= 2) {
+        const order = ['50元', '20元', '10元', '5元', '1元', '5角', '1角'];
+        const items = p.items.slice().sort((x, y) => order.indexOf(x) - order.indexOf(y));
+        const jiao = items.reduce((t, k) => t + (COIN[k] || NOTE[k]).v, 0);
+        return { kind: 'txt', svg: moneySVG(items), text: '一共有多少钱？', textClass: 'small', speak: '数一数，一共有多少钱？',
+          answer: yuanLabel(jiao), choices: moneyChoices(jiao, jiao % 10 ? 1 : 10),
+          hint: { say: '先数纸币和 1 元，再数角。10 角就是 1 元。' } };
+      }
+      if (p.kind === 'buy') {
+        const [e, name] = p.it.split(' ');
+        return { kind: 'txt', pic: e.repeat(p.n), text: `一个${name} ${p.p} 元，买 ${p.n} 个要多少钱？`, textClass: 'word', speak: `一个${name} ${p.p} 元，买 ${p.n} 个，要多少钱？`,
+          answer: yuanLabel(p.p * p.n * 10), choices: moneyChoices(p.p * p.n * 10, 10), hint: { say: `${p.n} 个 ${p.p} 元，就是 ${p.p} 乘 ${p.n}。` } };
+      }
+      if (p.kind === 'buy2') {
+        const [ea, na] = p.ia.split(' '), [eb, nb] = p.ib.split(' ');
+        return { kind: 'txt', pic: ea + eb, text: `${na} ${p.a} 元，${nb} ${p.b} 元，一共多少钱？`, textClass: 'word', speak: `${na} ${p.a} 元，${nb} ${p.b} 元，一共要多少钱？`,
+          answer: yuanLabel((p.a + p.b) * 10), choices: moneyChoices((p.a + p.b) * 10, 10), hint: { say: `把两个价钱加起来：${p.a} 加 ${p.b}。` } };
+      }
+      return { kind: 'txt', svg: moneySVG([`${p.pay}元`]), text: `用 ${p.pay} 元买 ${p.cost} 元的东西，找回多少钱？`, textClass: 'word', speak: `用 ${p.pay} 元，买 ${p.cost} 元的东西，要找回多少钱？`,
+        answer: yuanLabel((p.pay - p.cost) * 10), choices: moneyChoices((p.pay - p.cost) * 10, 10), hint: { say: `找回的钱就是 ${p.pay} 减 ${p.cost}。` } };
+    },
+  };
+
+  // ---------- 找规律 ----------
+  const PAT = [['🍎', '🍌', '🍇'], ['🔴', '🔵', '🟢'], ['🐱', '🐭', '🧀'], ['⭐', '🌙', '☀️'], ['🚗', '🚌', '🚲'], ['🟥', '🟨', '🟦'], ['🐶', '🐱', '🐰'], ['🍓', '🍊', '🍇'],
+    ['🌸', '🍀', '🌻'], ['🐶', '🦴', '🎾'], ['🚀', '🛸', '⭐'], ['🍦', '🍩', '🍪'], ['🐸', '🐢', '🐟'], ['🎈', '🎁', '🎂']];
+  T.pattern = {
+    params(d) {
+      if (d === 1) return { k: 'ab', g: R(0, PAT.length - 1) };
+      if (d === 2) return { k: pick(['abc', 'aab', 'abb']), g: R(0, PAT.length - 1) };
+      if (d === 3) return { k: 'num', a: R(1, 10), s: pick([2, 5, 10, 3]) };
+      return { k: 'down', a: R(30, 60), s: pick([2, 5, 10]) };
+    },
+    build(p) {
+      if (p.k === 'num' || p.k === 'down') {
+        const sign = p.k === 'num' ? 1 : -1, seq = Array.from({ length: 5 }, (_, i) => p.a + sign * p.s * i);
+        const ans = seq[4];
+        return { kind: 'num', text: `${seq.slice(0, 4).join(' , ')} , ?`, textClass: 'small', speak: `${seq.slice(0, 4).join('，')}，下一个是几？`,
+          answer: ans, choices: numChoices(ans), hint: { say: `每次都${sign > 0 ? '多' : '少'} ${p.s}。${seq[3]} ${sign > 0 ? '加' : '减'} ${p.s} 是几？` } };
+      }
+      const g = PAT[p.g % PAT.length];
+      const unit = p.k === 'ab' ? [g[0], g[1]] : p.k === 'abc' ? [g[0], g[1], g[2]] : p.k === 'aab' ? [g[0], g[0], g[1]] : [g[0], g[1], g[1]];
+      const seq = Array.from({ length: unit.length * 2 + 2 }, (_, i) => unit[i % unit.length]);
+      const ans = unit[(seq.length) % unit.length];
+      const pool = [...new Set([...g, ...PAT.flat()])].filter((x) => x !== ans);
+      const choices = shuffle([ans, ...shuffle(g.filter((x) => x !== ans)).slice(0, 2), ...shuffle(pool).slice(0, 3)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4));
+      if (!choices.includes(ans)) choices[0] = ans;
+      return { kind: 'emo', text: `${seq.join(' ')} ?`, textClass: 'pattern', speak: '找一找规律，下一个是什么？', answer: ans, choices: shuffle(choices),
+        hint: { say: `一组一组地看：${unit.join('')}，然后又重复。` } };
+    },
+  };
+
+  // ---------- 连加连减 ----------
+  T.chain = {
+    params(d) {
+      if (d === 1) return { a: R(5, 20), b: R(3, 15), c: R(2, 12), op: '++' };
+      if (d === 2) { const a = R(20, 50), b = R(5, 20); return { a, b, c: R(3, Math.min(30, a + b - 2)), op: '+-' }; }
+      return { a: R(2, 9), b: R(2, 9), c: R(3, 20), op: '*+' };
+    },
+    build({ a, b, c, op }) {
+      const s1 = op[0] === '*' ? '×' : '+', s2 = op[1] === '-' ? '−' : '+';
+      const first = op[0] === '*' ? a * b : a + b, ans = op[1] === '-' ? first - c : first + c;
+      const say1 = op[0] === '*' ? '乘' : '加', say2 = op[1] === '-' ? '减' : '加';
+      return { text: `${a} ${s1} ${b} ${s2} ${c} = ?`, speak: `${a} ${say1} ${b} ${say2} ${c} 等于几？`, answer: ans, choices: numChoices(ans),
+        hint: { say: `先算前面：${a} ${say1} ${b} 等于 ${first}，再${say2} ${c} 是几？` } };
+    },
+  };
+
+  const NAMES = { add: '加法', sub: '减法', mul: '乘法', div: '除法', missing: '填空', compare: '比大小', word: '应用题', clock: '认钟表', money: '人民币', pattern: '找规律', chain: '连加连减' };
 
   window.MathGen = {
     NAMES,

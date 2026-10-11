@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v1.8.2';
+  const VERSION = 'v1.9';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -462,6 +462,7 @@
     card.innerHTML = `
       ${q.isReview ? '<div class="tag">复习题</div>' : ''}
       ${q.pic ? `<div class="pic">${q.pic}</div>` : ''}
+      ${q.svg ? `<div class="qvis">${q.svg}</div>` : ''}
       <div class="qtext ${q.textClass || ''}">${q.text.replace('?', '<span class="qm">?</span>').replace('□', '<span class="qm">□</span>').replace('○', '<span class="qm">○</span>')}</div>
       ${q.sub ? `<div class="qsub">${q.sub}</div>` : ''}
       <div class="hint" id="hint" hidden></div>`;
@@ -472,7 +473,7 @@
     const label = (c) => q.kind === 'cmp' ? `<b>${c}</b><small>${{ '>': '大于', '<': '小于', '=': '等于' }[c]}</small>`
       : q.choiceEmo ? `<i class="ce">${q.choiceEmo[c]}</i><b>${c}</b>` : `<b>${c}</b>`;
     ch.classList.toggle('hz', q.kind === 'hz'); ch.classList.toggle('emo', q.kind === 'hzpic' || q.kind === 'emo');
-    ch.classList.toggle('en', q.kind === 'en'); ch.classList.toggle('enw', q.kind === 'enw');
+    ch.classList.toggle('en', q.kind === 'en'); ch.classList.toggle('enw', q.kind === 'enw'); ch.classList.toggle('txt', q.kind === 'txt');
     if (q.kind === 'order') renderOrder(q, card, ch);
     else {
       ch.innerHTML = q.choices.map((c) => `<button class="choice" data-v="${c}">${label(c)}</button>`).join('');
