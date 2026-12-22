@@ -1,7 +1,7 @@
 // 收集游戏里所有会朗读的句子，拆成小段，输出 JSON：[{pack, key}]。由 gen_voice.py 调用
 const path = require('path'), R = (f) => require(path.join(__dirname, '..', f));
 global.window = global; global.MutationObserver = class { observe() { } }; global.document = { documentElement: {} };
-['content/math-levels.js', 'js/characters.js', 'js/math.js', 'content/hanzi.js', 'js/hanzi.js', 'content/english.js', 'js/english.js', 'content/rewards.js', 'content/poems.js', 'js/poem.js', 'content/logic.js', 'js/play.js', 'js/mapart.js', 'js/voice.js'].forEach(R);
+['content/math-levels.js', 'js/characters.js', 'js/math.js', 'content/hanzi.js', 'js/hanzi.js', 'content/english.js', 'js/english.js', 'content/rewards.js', 'content/logic.js', 'js/play.js', 'js/mapart.js', 'js/voice.js'].forEach(R);
 const seen = new Map();
 const add = (pack, x) => { if (!x) return; if (Array.isArray(x)) return x.forEach((y) => add(pack, y)); const en = typeof x === 'object'; for (const k of Voice.chunks(en ? x.en : x, en ? 'en' : 'zh')) if (!seen.has(k)) seen.set(k, pack); };
 // 界面
@@ -14,7 +14,7 @@ Object.values(Play.FIGURES).forEach((f) => add('core', `拼一个${f.name}，把
 VEHICLES.forEach((r) => add('core', r.name + '！'));
 POSTCARDS.forEach((r) => { add('core', `你获得了一张动物明信片：${r.name}！`); add('core', `${r.name}，住在${r.home}。`); });
 MAGNETS.forEach((r) => { add('core', `你获得了一个冰箱贴：${r.place}，${r.name}！`); add('core', `${r.place}，${r.name}！`); });
-[MATH_LEVELS, HanziGen.levels, EnglishGen.levels, PoemGen.levels, LOGIC_LEVELS].forEach((ls) => ls.forEach((l) => add('core', `第 ${l.id} 关，${l.name}！`)));
+[MATH_LEVELS, HanziGen.levels, EnglishGen.levels, LOGIC_LEVELS].forEach((ls) => ls.forEach((l) => add('core', `第 ${l.id} 关，${l.name}！`)));
 for (let i = 0; i <= 450; i++) seen.set('zh|' + i, 'core');
 seen.set('zh|两', 'core');
 // 数学：随机出很多题，把固定句子收全
@@ -29,7 +29,4 @@ for (const it of HanziGen.ALL) {
 // 英文
 const learn = (it) => { if (!it) return; add('english', it.say || [{ en: it.w }]); add('english', { en: it.w }); if (!it.sentenceOnly) { add('english', it.zh); if (it.s) add('english', { en: it.s }); } };
 for (const lv of EnglishGen.levels) for (let r = 0; r < 400; r++) for (const t of new Set(lv.types)) { const q = EnglishGen.make(t, lv); add('english', q.speak); add('english', q.hint.say); learn(q.learn); if (q.kind === 'order') q.choices.forEach((w) => add('english', { en: w })); if (q.kind === 'spell') q.tiles.forEach((c) => add('english', { en: c })); }
-// 古诗
-PoemGen.POEM.forEach((p) => { add('poem', `${p.t}。`); p.lines.forEach((l) => add('poem', l)); add('poem', p.mean); add('poem', `听一听整首诗：${p.lines.join('。')}。`); add('poem', `把《${p.t}》的诗句排好队。`); });
-for (const lv of PoemGen.levels) for (let r = 0; r < 100; r++) for (const s of PoemGen.plan(lv, [])) { const q = PoemGen.make(s.type, s.item); add('poem', q.speak); add('poem', q.hint.say); }
 console.log(JSON.stringify([...seen].map(([key, pack]) => ({ pack, key }))));

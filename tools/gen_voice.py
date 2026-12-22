@@ -6,8 +6,6 @@ import edge_tts
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / 'private/voice-cache'; CACHE.mkdir(parents=True, exist_ok=True)
 VOICES = {'zh': ('zh-CN-YunxiaNeural', '-4%'), 'en': ('en-US-AnaNeural', '-12%')}
-# 容易读错的古诗字：换成同音字给机器读（屏幕上的字不变）
-FIX = {'鹿柴': '鹿寨', '返景入深林': '返影入深林', '曲项向天歌': '屈项向天歌'}
 items = json.loads(subprocess.run(['node', str(ROOT / 'tools/collect_speech.js')], capture_output=True, text=True, check=True).stdout)
 
 def path(key):
@@ -18,7 +16,6 @@ async def one(key, sem):
     if out.exists() and out.stat().st_size > 300: return True
     lang, text = key.split('|', 1); voice, rate = VOICES[lang]
     if key == 'zh|0': text = '零'
-    for a, b in FIX.items(): text = text.replace(a, b)
     if lang == 'en' and re.fullmatch(r'[A-Za-z]', text): text = text.upper() + '.'
     async with sem:
         for n in range(5):
@@ -41,15 +38,25 @@ async def main():
     print('共', len(items), '段', flush=True)
     for i in range(0, len(items), 200):
         r = await asyncio.gather(*(one(x['key'], sem) for x in items[i:i + 200])); done += sum(r); print(done, flush=True)
-    packs, clips = [], {}
-    for n, name in enumerate(['core', 'hanzi', 'english', 'poem']):
-        buf = bytearray()
+    # 切成每包约 400 KB：断网只丢一小包，下好一包用一包
+    packs, clips, buf, name, count = [], {}, bytearray(), '', 0
+    for f in (ROOT / 'voice').glob('pack-*.bin'): f.unlink()
+    def flush():
+        nonlocal buf
+        if not buf: return
+        (ROOT / f'voice/{name}.bin').write_bytes(buf)
+        packs.append({'name': name, 'v': hashlib.md5(buf).hexdigest()[:8], 'n': len(buf)}); buf = bytearray()
+    for group in ['core', 'hanzi', 'english']:
+        count = 0
         for x in items:
             f = path(x['key'])
-            if x['pack'] != name or not f.exists(): continue
-            b = f.read_bytes(); clips[x['key']] = [n, len(buf), len(b)]; buf += b
-        (ROOT / f'voice/pack-{name}.bin').write_bytes(buf)
-        packs.append({'name': f'pack-{name}', 'v': hashlib.md5(buf).hexdigest()[:8]}); print(name, round(len(buf) / 1e6, 2), 'MB', flush=True)
+            if x['pack'] != group or not f.exists(): continue
+            b = f.read_bytes()
+            if buf and len(buf) + len(b) > 400_000: flush()
+            if not buf: count += 1; name = f'pack-{group}-{count:02d}'
+            clips[x['key']] = [len(packs), len(buf), len(b)]; buf += b
+        flush()
+    print(len(packs), '包', round(sum(p['n'] for p in packs) / 1e6, 1), 'MB', flush=True)
     (ROOT / 'voice/index.json').write_text(json.dumps({'packs': packs, 'clips': clips}, ensure_ascii=False, separators=(',', ':')))
     print('完成', len(clips), '/', len(items), flush=True)
 asyncio.run(main())

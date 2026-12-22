@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.0.2';
+  const VERSION = 'v2.1.0';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -205,7 +205,6 @@
     math: { key: 'math', icon: '🔢', name: '数学闯关', levels: MATH_LEVELS, stations: MATH_STATIONS },
     hanzi: { key: 'hanzi', icon: '🀄', name: '汉字闯关', levels: HanziGen.levels, stations: HanziGen.stations },
     english: { key: 'english', icon: '🔤', name: '英文闯关', levels: EnglishGen.levels, stations: EnglishGen.stations },
-    poem: { key: 'poem', icon: '📜', name: '古诗闯关', levels: PoemGen.levels, stations: PoemGen.stations },
     logic: { key: 'logic', icon: '🧩', name: '思维闯关', levels: LOGIC_LEVELS, stations: LOGIC_STATIONS },
   };
   let cur = SUBJECTS.math;
@@ -270,7 +269,7 @@
         <div class="waves"></div>
         <span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span>
         <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M18 30 Q34 8 50 28 Q66 8 82 30 Q92 52 82 76 Q66 96 50 76 Q34 96 18 76"/></svg>
-        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 14 Q50 4 74 14 Q90 28 74 41 Q50 50 26 41 Q10 56 26 69 Q50 80 74 69 Q80 88 50 91"/></svg>
+        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 14 Q50 4 74 14 Q90 28 74 41 Q50 50 26 41 Q10 56 26 69 Q50 80 74 69"/></svg>
         ${MapArt.ISLANDS.map((t) => `
           <button class="isle ${t.open ? '' : 'locked'}" data-id="${t.id}">
             ${MapArt.island(t)}
@@ -282,6 +281,7 @@
           <span class="harbor-art"><span class="ship">🚢</span><span class="dock">🎁</span></span>
           <span class="isle-label"><b>宝物港口</b><small>🚗${S.cars.length} 💌${S.cards.length} 🧲${S.magnets.length}</small></span>
         </button>
+        <div class="vhome"><span class="vstat"></span></div>
       </div>`, 'bg-ocean');
     app.querySelectorAll('.isle').forEach((b) => b.onclick = () => {
       const id = b.dataset.id;
@@ -397,8 +397,7 @@
     if (outOfFuel()) return showFuelOut();
     if (cur.key === 'logic') return startLogic(lv);
     let plan;
-    if (cur.key === 'poem') plan = PoemGen.plan(lv, S.poem.review);
-    else if (cur.key === 'hanzi') plan = HanziGen.plan(lv, S.hanzi.review);
+    if (cur.key === 'hanzi') plan = HanziGen.plan(lv, S.hanzi.review);
     else if (cur.key === 'english') plan = EnglishGen.plan(lv, S.english.review);
     else {
       const n = lv.n || (lv.boss ? 10 : 8);
@@ -415,32 +414,8 @@
     run = { subj: cur, lv, plan, n: plan.length, i: 0, wrong: 0, q: null, wrongThis: 0, t0: Date.now(), seen: new Set() };
     renderPlay();
     fx.vroom();
-    if (lv.learn) return showPoem(lv, nextQ);
     say(`第 ${lv.id} 关，${lv.name}！`);
     setTimeout(nextQ, 1800);
-  }
-
-  // ================= 古诗：先听一遍 =================
-  function showPoem(lv, done) {
-    const p = PoemGen.POEM[lv.poems[0]], card = $('#qcard');
-    $('.play').className = 'play m-poem';
-    card.className = 'qcard poem pop';
-    card.innerHTML = `<div class="po-t">《${p.t}》 <small>${p.dy} · ${p.by}</small></div>
-      <div class="po-b"><span class="po-e">${p.e}</span><div>${p.lines.map((l, i) => `<button class="po-l" data-i="${i}">${l}</button>`).join('')}</div></div><p class="po-m">${p.mean}</p>`;
-    $('#choices').className = 'choices one';
-    $('#choices').innerHTML = '<button class="big ghost" id="poAgain">🔊 再听一遍</button><button class="big" id="poGo">开始闯关 ▶</button>';
-    const ls = [...card.querySelectorAll('.po-l')]; let tok = 0;
-    const read = async () => {
-      const my = ++tok;
-      await say(`${p.t}。`);
-      for (let i = 0; i < 4; i++) { if (my !== tok || !card.isConnected) return; ls.forEach((x, k) => x.classList.toggle('on', k === i)); await say(p.lines[i]); }
-      if (my !== tok) return; ls.forEach((x) => x.classList.remove('on')); say(p.mean);
-    };
-    ls.forEach((b, i) => b.onclick = () => { tok++; ls.forEach((x) => x.classList.toggle('on', x === b)); say(p.lines[i]); });
-    $('#poAgain').onclick = () => { fx.tap(); read(); };
-    $('#poGo').onclick = () => { tok++; fx.tap(); $('.play').className = 'play'; done(); };
-    $('#speak').onclick = () => run && (run.q ? say(run.q.speak) : read());
-    read();
   }
 
   // ================= 思维迷宫岛：七巧板、编程小车 =================
@@ -524,8 +499,7 @@
     if (run.i >= run.n) return finishLevel();
     const step = run.plan[run.i];
     let q;
-    if (run.subj.key === 'poem') { const it = step.review || step; q = PoemGen.make(it.type, it.item); }
-    else if (run.subj.key === 'hanzi') q = step.review ? HanziGen.make(step.review.c, step.review.type, run.lv) : HanziGen.make(step.c, step.type, run.lv);
+    if (run.subj.key === 'hanzi') q = step.review ? HanziGen.make(step.review.c, step.review.type, run.lv) : HanziGen.make(step.c, step.type, run.lv);
     else if (run.subj.key === 'english') q = step.review ? EnglishGen.make(step.review.type, run.lv, step.review.item) : EnglishGen.make(step.type, run.lv, undefined, run.seen);
     else if (step.review) q = MathGen.build(step.review.type, step.review.d, step.review.p);
     else {
@@ -538,7 +512,7 @@
     app.querySelectorAll('.progress i').forEach((el, k) => el.className = k < run.i ? 'done' : k === run.i ? 'cur' : '');
 
     const mode = pickMode(q);
-    $('.play').className = 'play' + (mode ? ' m-' + mode : q.zh ? ' m-poem' : '');
+    $('.play').className = 'play' + (mode ? ' m-' + mode : '');
     const card = $('#qcard');
     card.className = 'qcard ' + q.kind;
     card.innerHTML = `
@@ -570,7 +544,6 @@
     const ch = $('#choices');
     ch.className = 'choices n' + q.choices.length;
     const label = (c) => q.kind === 'cmp' ? `<b>${c}</b><small>${{ '>': '大于', '<': '小于', '=': '等于' }[c]}</small>`
-      : q.kind === 'line' ? `<b class="ln">${c}</b>`
       : q.choiceEmo ? `<i class="ce">${q.choiceEmo[c]}</i><b>${c}</b>` : `<b>${c}</b>`;
     ch.classList.toggle('hz', q.kind === 'hz'); ch.classList.toggle('emo', q.kind === 'hzpic' || q.kind === 'emo');
     ch.classList.toggle('en', q.kind === 'en'); ch.classList.toggle('enw', q.kind === 'enw'); ch.classList.toggle('txt', q.kind === 'txt');
@@ -588,12 +561,12 @@
   function renderOrder(q, card, ch) {
     const slots = document.createElement('div'); slots.className = 'slots';
     card.querySelector('.qtext').replaceWith(slots);
-    ch.className = 'choices tiles' + (q.zh ? ' zh' : ''); if (q.zh) slots.classList.add('zh');
+    ch.className = 'choices tiles';
     const placed = [];
     const draw = () => {
       slots.innerHTML = q.choices.map((_, i) => placed[i] !== undefined ? `<button class="slot full" data-i="${i}">${q.choices[placed[i]]}</button>` : '<span class="slot"></span>').join('') + `<span class="punct">${q.punct}</span>`;
       ch.innerHTML = q.choices.map((w, i) => `<button class="choice tile ${placed.includes(i) ? 'used' : ''}" data-i="${i}">${w}</button>`).join('');
-      ch.querySelectorAll('.tile:not(.used)').forEach((b) => b.onclick = () => { if (run.locked) return; fx.tap(); placed.push(+b.dataset.i); say(q.zh ? q.choices[+b.dataset.i] : [{ en: q.choices[+b.dataset.i] }]); draw(); check(); });
+      ch.querySelectorAll('.tile:not(.used)').forEach((b) => b.onclick = () => { if (run.locked) return; fx.tap(); placed.push(+b.dataset.i); say([{ en: q.choices[+b.dataset.i] }]); draw(); check(); });
       slots.querySelectorAll('.slot.full').forEach((b) => b.onclick = () => { if (run.locked) return; placed.splice(+b.dataset.i); draw(); });
     };
     const check = () => {
@@ -635,7 +608,6 @@
         if (isMath && !q.isReview) adapt(q.type, run.lv, false);
         if (!D.review.some((r) => r.key === q.key)) {
           D.review.push(isMath ? { type: q.type, d: q.d, p: q.p, key: q.key, at: Date.now() }
-            : run.subj.key === 'poem' ? { type: q.type, item: q.item, key: q.key, at: Date.now() }
             : run.subj.key === 'english' ? { type: q.type, item: q.item, lv: run.lv.id, key: q.key, at: Date.now() }
               : { type: q.type, c: q.c, key: q.key, at: Date.now() });
           if (D.review.length > 30) D.review.shift();
@@ -753,11 +725,10 @@
     math: { list: () => VEHICLES, owned: () => S.cars, word: '辆新车', say: (r) => [{ clip: 'C03', text: '你获得了一辆新车！' }, r.name + '！'], label: (r) => r.name },
     hanzi: { list: () => POSTCARDS, owned: () => S.cards, word: '张动物明信片', say: (r) => [`你获得了一张动物明信片：${r.name}！`], label: (r) => r.name },
     logic: { list: () => VEHICLES, owned: () => S.cars, word: '辆新车', say: (r) => [{ clip: 'C03', text: '你获得了一辆新车！' }, r.name + '！'], label: (r) => r.name },
-    poem: { list: () => POSTCARDS, owned: () => S.cards, word: '张动物明信片', say: (r) => [`你获得了一张动物明信片：${r.name}！`], label: (r) => r.name },
     english: { list: () => MAGNETS, owned: () => S.magnets, word: '个冰箱贴', say: (r) => [`你获得了一个冰箱贴：${r.place}，${r.name}！`], label: (r) => `${r.place} · ${r.name}` },
   };
   const rewardArt = (kind, r, small) => kind === 'math' || kind === 'logic' ? `<span class="veh-art"><span class="${r.rb ? 'rainbow' : ''}" ${r.fl ? `style="filter:${r.fl}"` : ''}>${r.e}</span></span>`
-    : kind === 'hanzi' || kind === 'poem' ? `<span class="postcard ${small ? 'sm' : ''}" style="--bg:${r.bg}"><span class="stamp">${r.e}</span><span class="pc-e">${r.e}</span><span class="pc-name">${r.name}</span>${small ? '' : `<span class="pc-home">住在：${r.home}</span>`}</span>`
+    : kind === 'hanzi' ? `<span class="postcard ${small ? 'sm' : ''}" style="--bg:${r.bg}"><span class="stamp">${r.e}</span><span class="pc-e">${r.e}</span><span class="pc-name">${r.name}</span>${small ? '' : `<span class="pc-home">住在：${r.home}</span>`}</span>`
       : `<span class="magnet ${small ? 'sm' : ''}" style="--c:${r.color}"><span class="mg-flag">${r.flag}</span><span class="mg-e">${r.e}</span><span class="mg-place">${r.place}</span>${small ? '' : `<span class="mg-name">${r.name}</span>`}</span>`;
 
   // ================= 通关 =================
@@ -809,7 +780,7 @@
   let shelfTab = 'math';
   function showGarage(tab) {
     if (tab) shelfTab = tab;
-    const TABS = [['math', '🚗 小汽车', '数学、思维'], ['hanzi', '💌 动物明信片', '汉字、古诗'], ['english', '🧲 冰箱贴', '英文']];
+    const TABS = [['math', '🚗 小汽车', '数学、思维'], ['hanzi', '💌 动物明信片', '汉字'], ['english', '🧲 冰箱贴', '英文']];
     const RW = REWARD[shelfTab], list = RW.list(), owned = RW.owned();
     screen(`
       <header class="bar"><button class="pill" id="back">◀ 世界地图</button><div class="ribbon">我的收藏</div><div class="pill">${owned.length}/${list.length}</div></header>
@@ -905,7 +876,7 @@
           <p id="updStat">这台设备现在是 ${VERSION}</p><button class="mini" id="updNow">🔄 检查更新</button></section>
         <section><h3>声音</h3>
           <label><input type="checkbox" id="mom" ${S.momVoice === false ? '' : 'checked'}> 用妈妈的录音（夸奖、鼓励、通关等），关掉就全部用童声朗读</label>
-          <p class="note">题目朗读：${window.Voice && Voice.ready ? '✅ 童声已下载好，没网也能用' : '⏳ 童声还在下载（约 20 MB），下载完之前先用系统朗读'}</p></section>
+          <p class="note">题目朗读：<span class="vstat"></span></p></section>
         <section><h3>每天时长</h3>
           <label>每天可以玩 <select id="limit">${[10, 15, 20, 30, 45, 60, 0].map((n) => `<option value="${n}" ${S.limit === n ? 'selected' : ''}>${n ? n + ' 分钟' : '不限'}</option>`).join('')}</select></label>
           <p>今天已玩 ${Math.floor(S.today.sec / 60)} 分钟 <button class="mini" id="resetToday">重置今天</button></p></section>
@@ -961,6 +932,17 @@
       $('#yes', m).onclick = () => { m.remove(); S = DEFAULT(); S.limitVer = 2; migrate(); save(); if (window.Sync) Sync.overwrite(S); showParent(); };
     };
   }
+
+  // 童声下载进度：写到页面上所有 .vstat 里；首页那条下载好就藏起来
+  function voiceStat() {
+    if (!window.Voice) return; const p = Voice.progress;
+    document.querySelectorAll('.vstat').forEach((e) => {
+      const home = e.parentElement.classList.contains('vhome'); if (home) e.parentElement.hidden = p >= 1;
+      const t = p >= 1 ? '✅ 童声已下载好，没网也能用' : `🔊 新声音下载中 ${Math.floor(p * 100)}%${Voice.failing ? '（网络不稳，正在重试）' : ''}`;
+      if (e.textContent !== t) e.textContent = t;
+    });
+  }
+  setInterval(voiceStat, 500);
 
   // 手动检查更新：把每一步的结果写出来，更新不了时家长知道卡在哪里
   async function checkUpdate() {

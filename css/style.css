@@ -502,9 +502,8 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .isle[data-id="logic"] { left: 50%; top: 28%; }
 .isle[data-id="hanzi"] { left: 82%; top: 28%; }
 .isle[data-id="english"] { left: 82%; top: 78%; }
-.isle[data-id="poem"] { left: 50%; top: 78%; }
 .isle[data-id="idiom"] { left: 18%; top: 78%; }
-.harbor { left: 34%; top: 52%; }
+.harbor { left: 50%; top: 78%; }
 .harbor-art { width: max(64px, 13vmin); height: max(46px, 9vmin); }
 .harbor-art .ship { font-size: max(38px, 8vmin); }
 @media (max-aspect-ratio: 1/1) {
@@ -513,15 +512,14 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
   .isle[data-id="logic"] { left: 74%; top: 14%; }
   .isle[data-id="hanzi"] { left: 26%; top: 41%; }
   .isle[data-id="english"] { left: 74%; top: 41%; }
-  .isle[data-id="poem"] { left: 26%; top: 68%; }
-  .isle[data-id="idiom"] { left: 74%; top: 68%; }
-  .harbor { left: 50%; top: 91%; }
+  .isle[data-id="idiom"] { left: 26%; top: 68%; }
+  .harbor { left: 74%; top: 69%; }
   .isle-label { padding: .9vmin 2vmin; }
 }
 
 /* =================== v2：新玩法 =================== */
 .road[hidden] { display: none; }
-.m-racer .road, .m-whack .road, .m-spell .road, .m-poem .road { display: none; }
+.m-racer .road, .m-whack .road, .m-spell .road { display: none; }
 .m-racer .qcard, .m-whack .qcard { flex: 0 1 auto; max-height: 34%; padding: 1.6vmin 3vmin; gap: 1vmin; }
 .m-racer .qcard .qtext.listen, .m-whack .qcard .qtext.listen, .m-racer .qcard .qtext.emo-big, .m-whack .qcard .qtext.emo-big { font-size: max(44px, 9vmin); }
 .m-racer .choices, .m-whack .choices { flex: 1; min-height: 0; }
@@ -587,23 +585,6 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 @keyframes arfly { from { opacity: 1; left: 20%; } 50% { bottom: 66%; } to { opacity: 1; left: 80%; transform: rotate(400deg); } }
 .ar-combo { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-weight: 800; font-size: max(18px, 4.8vmin); color: #c62828; white-space: nowrap; }
 
-/* 古诗 */
-.qcard.poem { background: #fffaf0; gap: 1.6vmin; }
-.po-t { font-size: max(20px, 4.8vmin); font-weight: 800; color: #5d4037; }
-.po-t small { font-weight: 400; font-size: .65em; color: #8a7f72; }
-.po-b { display: flex; align-items: center; gap: 6vmin; }
-.po-e { font-size: max(56px, 18vmin); line-height: 1; }
-.po-l { display: block; background: none; font-family: var(--kai); font-size: max(28px, 7.6vmin); line-height: 1.35; letter-spacing: .12em; padding: 0 2vmin; border-radius: 2vmin; }
-.po-l.on { background: #ffe9a8; color: #c62828; }
-.po-m { margin: 0; font-size: max(15px, 3.4vmin); color: #8a7f72; text-align: center; }
-.choices.one:has(#poGo) { grid-template-columns: 1fr 1.4fr; padding: 0 6vmin 4vmin; }
-.choices.one:has(#poGo) .big { font-size: max(18px, 4.6vmin); padding: 2.6vmin 2vmin; }
-.choices.n3:not(.emo):not(.enw):not(.txt) .choice b.ln { font-family: var(--kai); font-weight: 400; font-size: max(24px, 5.4vmin); }
-.qcard.line .pic, .poem-q .pic { font-size: max(36px, 8vmin); }
-.slots.zh { flex-direction: column; flex-wrap: nowrap; flex-shrink: 0; align-items: center; gap: .6vmin; }
-.slots.zh .slot { font-family: var(--kai); font-weight: 400; min-width: 44vmin; height: max(34px, 7vmin); font-size: max(22px, 5.4vmin); }
-.choices.tiles.zh .tile { font-family: var(--kai); font-weight: 400; font-size: max(22px, 5.2vmin); min-height: max(50px, 10vmin); }
-
 /* 思维迷宫岛 */
 .lg-box { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1vmin; padding: 0 3vmin 2vmin; }
 .pl-t { margin: 0; font-size: max(18px, 4.4vmin); font-weight: 800; }
@@ -630,10 +611,11 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
   .pc-wrap { flex-direction: column; gap: 2vmin; }
   .pc-grid { --z: min(88vw, 46vh); }
   .pc-side { width: 92vw; }
-  .po-b { gap: 3vmin; }
 }
 @media (max-aspect-ratio: 1/1) {
   .choices.p-whack { grid-template: repeat(3, 1fr) / 1fr 1fr; }
   .pw-hole { background: radial-gradient(ellipse 40% 16% at 50% 90%, #4e342e 98%, transparent), linear-gradient(#a5d97c, #7cbf55); }
 }
-@media (min-aspect-ratio: 1/1) { .m-poem .qcard:not(.poem) .pic { display: none; } }
+.vhome { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); background: rgba(255, 255, 255, .9); border-radius: 99px; padding: 6px 16px; font-size: max(13px, 2.6vmin); color: #33691e; white-space: nowrap; z-index: 2; }
+.vhome[hidden] { display: none; }
+@media (max-aspect-ratio: 1/1) { .vhome { top: 90%; } }

@@ -26,25 +26,36 @@
   }
 
   // ---------- 下载（单独的缓存，不会因为游戏更新而重新下载） ----------
-  let index = null, loading = null; const packs = {}, decoded = new Map();
-  async function cached(url) {
-    try {
-      const c = await caches.open(CACHE);
-      const hit = await c.match(url); if (hit) return hit;
-      const r = await fetch(url); if (!r.ok) throw new Error(r.status);
-      await c.put(url, r.clone());
-      return r;
-    } catch (e) { const r = await fetch(url); if (!r.ok) throw e; return r; }
+  // 分成很多小包：下好一包就能用一包；断网自动重试，下次打开接着下
+  let index = null, loading = null, failing = false; const packs = {}, decoded = new Map(), urgent = new Set();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function grab(url, ms) {
+    const ab = new AbortController(), t = setTimeout(() => ab.abort(), ms);
+    try { const r = await fetch(url, { signal: ab.signal }); if (!r.ok) throw new Error(r.status); return await r.arrayBuffer(); } finally { clearTimeout(t); }
+  }
+  async function getPack(p) {
+    const url = `voice/${p.name}.bin?v=${p.v}`; let c = null;
+    try { c = await caches.open(CACHE); const hit = await c.match(url); if (hit) { const b = await hit.arrayBuffer(); if (b.byteLength === p.n) return b; } } catch (e) { }
+    const b = await grab(url, 60000); if (b.byteLength !== p.n) throw new Error('size');
+    try { if (c) await c.put(url, new Response(b.slice(0))); } catch (e) { }
+    return b;
   }
   function load() {
     if (loading) return loading;
     loading = (async () => {
-      const idx = await (await fetch('voice/index.json')).json();
-      index = idx;
-      for (const p of idx.packs) packs[p.name] = await (await cached(`voice/${p.name}.bin?v=${p.v}`)).arrayBuffer();
+      for (let n = 1; !index; n++) { try { index = JSON.parse(new TextDecoder().decode(await grab('voice/index.json', 30000))); failing = false; } catch (e) { failing = true; await sleep(Math.min(30000, 2000 * n)); } }
+      const todo = index.packs.slice();
+      const worker = async () => {
+        let bad = 0;
+        while (todo.length) {
+          const i = Math.max(0, todo.findIndex((p) => urgent.has(p.name))), p = todo.splice(i, 1)[0];   // 正要读的先下
+          try { packs[p.name] = await getPack(p); bad = 0; failing = false; } catch (e) { todo.push(p); failing = true; await sleep(Math.min(20000, 1500 * ++bad)); }
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
       // 删掉旧版本的声音包
-      try { const c = await caches.open(CACHE); const keep = idx.packs.map((p) => `${p.name}.bin?v=${p.v}`); for (const k of await c.keys()) if (!keep.some((x) => k.url.endsWith(x))) await c.delete(k); } catch (e) { }
-    })().catch(() => { loading = null; });
+      try { const c = await caches.open(CACHE); const keep = index.packs.map((p) => `${p.name}.bin?v=${p.v}`); for (const k of await c.keys()) if (!keep.some((x) => k.url.endsWith(x))) await c.delete(k); } catch (e) { }
+    })();
     return loading;
   }
   const entry = (k) => { const e = index && index.clips[k]; return e && packs[index.packs[e[0]].name] ? e : null; };
@@ -65,7 +76,7 @@
     if (!ac || !index) return null;
     const ks = chunks(text, lang);
     if (!ks.length) return Promise.resolve();
-    if (!ks.every(entry)) return null;
+    if (!ks.every(entry)) { ks.forEach((k) => { const e = index.clips[k]; if (e && !entry(k)) urgent.add(index.packs[e[0]].name); }); return null; }
     const my = tok;
     return (async () => {
       const bufs = await Promise.race([Promise.all(ks.map((k) => decode(ac, k))), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]);
@@ -80,5 +91,5 @@
       await new Promise((r) => setTimeout(r, (t - t0) * 1000));
     })().catch(() => { });
   }
-  window.Voice = { load, speak, stop, chunks, get ready() { return !!index && Object.keys(packs).length === index.packs.length; }, has: (text, lang) => !!index && chunks(text, lang).every(entry) };
+  window.Voice = { load, speak, stop, chunks, get failing() { return failing; }, get progress() { return index ? Object.keys(packs).length / index.packs.length : 0; }, get ready() { return !!index && Object.keys(packs).length === index.packs.length; }, has: (text, lang) => !!index && chunks(text, lang).every(entry) };
 })();
