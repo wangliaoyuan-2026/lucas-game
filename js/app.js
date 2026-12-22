@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.0.1';
+  const VERSION = 'v2.0.2';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -901,6 +901,8 @@
             : `<label>同步密钥：<input id="syncTok" type="password" placeholder="粘贴 github_pat_ 开头的密钥" style="width:min(60vw,360px)"></label> <button class="mini" id="syncSave">保存并同步</button>
                <p class="note">iPhone、iPad、电脑都粘贴同一把密钥，进度就会自动合并。没网时照常玩，联网后自动同步。</p>`}
         </section>
+        <section><h3>游戏版本</h3>
+          <p id="updStat">这台设备现在是 ${VERSION}</p><button class="mini" id="updNow">🔄 检查更新</button></section>
         <section><h3>声音</h3>
           <label><input type="checkbox" id="mom" ${S.momVoice === false ? '' : 'checked'}> 用妈妈的录音（夸奖、鼓励、通关等），关掉就全部用童声朗读</label>
           <p class="note">题目朗读：${window.Voice && Voice.ready ? '✅ 童声已下载好，没网也能用' : '⏳ 童声还在下载（约 20 MB），下载完之前先用系统朗读'}</p></section>
@@ -946,6 +948,7 @@
     const sc = $('#syncCopy'); if (sc) sc.onclick = async () => {
       try { await navigator.clipboard.writeText(Sync.token); sc.textContent = '✅ 已复制'; } catch (e) { prompt('长按复制下面的密钥：', Sync.token); }
     };
+    $('#updNow').onclick = checkUpdate;
     const so = $('#syncOff'); if (so) so.onclick = () => { Sync.clear(); showParent(); };
     $('#photo').onchange = (e) => { const f = e.target.files[0]; if (f) cropPhoto(f); };
     const np = $('#noPhoto'); if (np) np.onclick = () => { avatar = null; try { localStorage.setItem(AVATAR_KEY, 'none'); } catch (e) { } showParent(); };
@@ -957,6 +960,29 @@
       $('#no', m).onclick = () => m.remove();
       $('#yes', m).onclick = () => { m.remove(); S = DEFAULT(); S.limitVer = 2; migrate(); save(); if (window.Sync) Sync.overwrite(S); showParent(); };
     };
+  }
+
+  // 手动检查更新：把每一步的结果写出来，更新不了时家长知道卡在哪里
+  async function checkUpdate() {
+    const tell = (t) => { const e = $('#updStat'); if (e) e.textContent = t; }, btn = $('#updNow');
+    btn.disabled = true; tell('正在检查…');
+    try {
+      const ab = new AbortController(), t = setTimeout(() => ab.abort(), 20000);
+      const txt = await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store', signal: ab.signal })).text(); clearTimeout(t);
+      const v = 'v' + (txt.match(/lucas-v([\d.]+)/) || [])[1];
+      if (v === VERSION) tell(`✅ 已经是最新版 ${VERSION}`);
+      else {
+        tell(`发现新版 ${v}，正在下载，请不要关掉游戏…`);
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) return location.reload();
+        await reg.update(); const sw = reg.installing || reg.waiting;
+        if (!sw) return location.reload();
+        // 装好后会自动刷新（见文件末尾的 controllerchange）
+        sw.addEventListener('statechange', () => { if (sw.state === 'redundant') { tell('❌ 网络不稳，没下载完。再点一次会接着下载。'); btn.disabled = false; } });
+        return;
+      }
+    } catch (e) { tell('❌ 连不上更新服务器，换个网络再试一次。'); }
+    btn.disabled = false;
   }
 
   // 照片裁剪：拖动移动、滑块缩放，圆形里的部分会放到猫头上
