@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.1.1';
+  const VERSION = 'v2.2.0';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -19,6 +19,7 @@
     english: { stars: {}, review: [], stats: {}, wrongLog: [] },
     poem: { stars: {}, review: [], stats: {}, wrongLog: [] },
     logic: { stars: {}, review: [], stats: {}, wrongLog: [] },
+    idiom: { stars: {}, review: [], stats: {}, wrongLog: [], best: 0 },   // best：一次最多接了几个
     cards: [],    // 汉字奖励：动物明信片
     magnets: [],  // 英文奖励：冰箱贴
   });
@@ -37,7 +38,7 @@
   // 每台设备一个 ID：统计按设备分开记，多设备同步时相加
   let DEV = null;
   try { DEV = localStorage.getItem('lucas-game-dev'); if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); localStorage.setItem('lucas-game-dev', DEV); } } catch (e) { DEV = 'dev'; }
-  const KEYS = ['math', 'hanzi', 'english', 'poem', 'logic'];
+  const KEYS = ['math', 'hanzi', 'english', 'poem', 'logic', 'idiom'];
   function migrate() {
     // 角色换成自己的名字（家长改过的名字不动）
     if (S.names.cat === '\u6c64\u59c6') S.names.cat = 'Lucas 猫';
@@ -255,6 +256,7 @@
   function showHome() {
     if (outOfFuel()) return showFuelOut();
     const prog = (id) => {
+      if (id === 'idiom') return `🏅 ${IdiomGame.BADGES.filter((b) => S.idiom.best >= b[0]).length}/${IdiomGame.BADGES.length} · 最多接 ${S.idiom.best} 个`;
       const D = S[id], sj = SUBJECTS[id]; if (!D || !sj) return '';
       const st = Object.values(D.stars).reduce((a, b) => a + b, 0);
       return `⭐ ${st} · 已过 ${Object.keys(D.stars).length}/${sj.levels.length} 关`;
@@ -285,13 +287,22 @@
       </div>`, 'bg-ocean');
     app.querySelectorAll('.isle').forEach((b) => b.onclick = () => {
       const id = b.dataset.id;
-      if (SUBJECTS[id]) { fx.tap(); cur = SUBJECTS[id]; showMap(); }
+      if (id === 'idiom') { fx.tap(); IdiomGame.open(IDIOM_CTX); }
+      else if (SUBJECTS[id]) { fx.tap(); cur = SUBJECTS[id]; showMap(); }
       else { fx.bad(); say(`${themeOf(id).name}还在建造中，很快就能去探险啦！`); }
     });
     $('#garage').onclick = () => { fx.tap(); showGarage(); };
     $('#gear').onclick = () => { fx.tap(); parentGate(); };
     redraw = showHome;
   }
+
+  // 成语接龙（js/idiom.js）要用到的东西
+  const IDIOM_CTX = {
+    data: () => S.idiom, save, screen, rider, modal, confetti, fx, talk, el: (s) => $(s), hush: stopVoice, home: () => showHome(), tired: () => outOfFuel(),
+    redraw: (f) => { redraw = f; }, praise: () => ({ clip: VOICE.praise, text: pick(PRAISE) }),
+    count: () => { const m = myStats(S.idiom); (m.chain = m.chain || { right: 0, wrong: 0 }).right++; },
+    begin: () => (run = { idiom: true }), alive: (r) => run === r, end: () => { run = null; save(); syncNow(); },
+  };
 
   // ================= 岛内地图：一关一座城堡 =================
   const levelById = (id) => cur.levels.find((l) => l.id === id);
@@ -896,6 +907,9 @@
         <section><h3>英文快速通道</h3>
           <p>前 15 关是 RAZ aa–B 级的复习内容，可以直接从第 16 关（C 级）开始。跳过的关卡以后还能回来玩。</p>
           <button class="mini" id="skipEn">${S.english.skip ? '✅ 已开通（点一下取消）' : '🚀 解锁到第 16 关'}</button></section>
+        <section><h3>成语接龙</h3>
+          <p>一次最多接了 ${S.idiom.best} 个 · 一共接对 ${(sumStats(S.idiom).chain || { right: 0 }).right} 个</p>
+          <p class="note">“说一说”用的是设备自带的语音识别，需要允许使用话筒，通常要联网，声音会交给苹果或浏览器的识别服务处理。不想用可以拒绝，改用“选一选”，没网也能玩。</p></section>
         <section><h3>危险操作</h3><button class="mini danger" id="wipe">清空全部进度</button></section>
       </div>`, 'bg-plain');
     $('#back').onclick = () => {

@@ -1,7 +1,7 @@
 """生成朗读声音包：voice/pack-*.bin + voice/index.json
 用法：.venv/bin/python tools/gen_voice.py   （需要 node、ffmpeg、edge-tts）
 已生成过的小段存在 private/voice-cache，改了内容再跑只会补新的。"""
-import asyncio, hashlib, json, pathlib, re, subprocess
+import asyncio, hashlib, json, pathlib, re, subprocess, sys
 import edge_tts
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / 'private/voice-cache'; CACHE.mkdir(parents=True, exist_ok=True)
@@ -39,18 +39,22 @@ async def main():
     for i in range(0, len(items), 200):
         r = await asyncio.gather(*(one(x['key'], sem) for x in items[i:i + 200])); done += sum(r); print(done, flush=True)
     # 切成每包约 400 KB：断网只丢一小包，下好一包用一包
-    packs, clips, buf, name, count = [], {}, bytearray(), '', 0
-    for f in (ROOT / 'voice').glob('pack-*.bin'): f.unlink()
+    # 已经发布的包原样保留，只给新句子加新包，这样设备不用重下旧声音；想全部重新打包就加 --rebuild
+    idx = ROOT / 'voice/index.json'; old = json.loads(idx.read_text()) if idx.exists() and '--rebuild' not in sys.argv else {'packs': [], 'clips': {}}
+    packs, clips, buf, name, count = old['packs'], old['clips'], bytearray(), '', 0
+    keep = {p['name'] for p in packs}
+    for f in (ROOT / 'voice').glob('pack-*.bin'):
+        if f.stem not in keep: f.unlink()
     def flush():
         nonlocal buf
         if not buf: return
         (ROOT / f'voice/{name}.bin').write_bytes(buf)
         packs.append({'name': name, 'v': hashlib.md5(buf).hexdigest()[:8], 'n': len(buf)}); buf = bytearray()
-    for group in ['core', 'hanzi', 'english']:
-        count = 0
+    for group in ['core', 'hanzi', 'english', 'idiom']:
+        count = max([int(n.rsplit('-', 1)[1]) for n in keep if n.startswith(f'pack-{group}-')], default=0)
         for x in items:
             f = path(x['key'])
-            if x['pack'] != group or not f.exists(): continue
+            if x['pack'] != group or x['key'] in clips or not f.exists(): continue
             b = f.read_bytes()
             if buf and len(buf) + len(b) > 400_000: flush()
             if not buf: count += 1; name = f'pack-{group}-{count:02d}'
@@ -58,5 +62,5 @@ async def main():
         flush()
     print(len(packs), '包', round(sum(p['n'] for p in packs) / 1e6, 1), 'MB', flush=True)
     (ROOT / 'voice/index.json').write_text(json.dumps({'packs': packs, 'clips': clips}, ensure_ascii=False, separators=(',', ':')))
-    print('完成', len(clips), '/', len(items), flush=True)
+    print('完成', sum(x['key'] in clips for x in items), '/', len(items), flush=True)
 asyncio.run(main())

@@ -45,6 +45,7 @@
     if ((b.english && b.english.skipAt || 0) > (a.english && a.english.skipAt || 0)) { out.english.skip = b.english.skip; out.english.skipAt = b.english.skipAt; }
     out.poem = mergeSubj(a.poem, b.poem);
     out.logic = mergeSubj(a.logic, b.logic);
+    out.idiom = mergeSubj(a.idiom, b.idiom); out.idiom.best = Math.max((a.idiom || {}).best || 0, (b.idiom || {}).best || 0);
     const union = (list, x, y) => { const h = new Set([...(x || []), ...(y || [])]); return list.map((r) => r.id).filter((id) => h.has(id)); };
     if (window.POSTCARDS) out.cards = union(POSTCARDS, a.cards, b.cards);   // 明信片、冰箱贴：合在一起
     if (window.MAGNETS) out.magnets = union(MAGNETS, a.magnets, b.magnets);

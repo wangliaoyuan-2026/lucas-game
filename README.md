@@ -32,3 +32,9 @@
 - `js/voice.js` 题目朗读：播放提前生成的童声（`voice/pack-*.bin` + `voice/index.json`），缺哪一句就用系统朗读
 - **改了题目、字、诗之后**：先运行 `.venv/bin/python tools/gen_voice.py` 补声音；加了新汉字再运行 `tools/gen_font.sh` 补楷体；最后运行 `python3 tools/release.py 版本号`（改版本号并写入文件指纹，**每次发布前必须运行**）
 - 声音是用 edge-tts 生成的微软神经网络语音（中文云夏、英文 Ana），走的是非官方接口，只供家庭自用
+
+## 成语接龙（v2.2）
+- 玩法参考车机上的语音接龙：接的成语第一个字要和上一个的最后一个字同音（不管声调），四字成语，不限时，同一个成语最多说两次；有提示、跳过、解释，也可以用说的
+- `js/idiom.js` 游戏本体（听懂说的话、话筒、出题、徽章）；没有话筒或没网时用“选一选”“写一写”
+- `content/idioms.js` 成语库：`IDIOM_KID` 会出题的（带解释），`IDIOM_MORE` 只用来判断对错的
+- **加了成语之后**：`node tools/gen_idioms.js` 标拼音（多音字在里面的修正表改）→ `tools/gen_font.sh` → `.venv/bin/python tools/gen_voice.py`（已发布的声音包不动，只加新包）→ `python3 tools/release.py 版本号`
