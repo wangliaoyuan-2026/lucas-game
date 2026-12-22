@@ -3,13 +3,13 @@
 window.actor = function (who, mood, avatar) {
   const still = mood === 'sleep' || mood === 'dizzy' ? 'data-still="1"' : '';
   const fx = mood === 'sleep' ? '<span class="fx">💤</span>' : mood === 'dizzy' ? '<span class="fx">💫</span>' : '';
-  if (who === 'tom') {
+  if (who === 'kitty') {
     const inner = avatar
       ? `<div class="face"><i class="ear l"></i><i class="ear r"></i><img src="${avatar}" alt=""></div>`
       : `<div class="lot" data-a="${mood === 'happy' ? 'catHappy' : 'cat'}" ${still}></div>`;
-    return `<div class="actor tom ${mood || ''} ${avatar ? 'has-face' : ''}">${inner}${fx}</div>`;
+    return `<div class="actor kitty ${mood || ''} ${avatar ? 'has-face' : ''}">${inner}${fx}</div>`;
   }
-  return `<div class="actor jerry ${mood || ''}"><div class="lot flip" data-a="mouse" ${still}></div>${fx}</div>`;
+  return `<div class="actor mousey ${mood || ''}"><div class="lot flip" data-a="mouse" ${still}></div>${fx}</div>`;
 };
 
 // 页面里出现新的角色时自动播放动画，离开页面的动画自动销毁

@@ -29,7 +29,7 @@ window.MATH_LEVELS = [
   { id: 2,  name: '减法小跳跳',   types: { sub: [1, 1] } },
   { id: 3,  name: '加减大混战',   types: { add: [2, 3], sub: [1, 2] } },
   { id: 4,  name: '乘法车队',     types: { mul: [1, 2] } },
-  { id: 5,  name: 'Boss：杰瑞加速', boss: true, types: { add: [2, 4], sub: [1, 2], mul: [1, 2] } },
+  { id: 5,  name: 'Boss：吱吱加速', boss: true, types: { add: [2, 4], sub: [1, 2], mul: [1, 2] } },
 
   { id: 6,  name: '退位减法',     types: { sub: [2, 3] } },
   { id: 7,  name: '猜猜空格',     types: { missing: [1, 2] } },

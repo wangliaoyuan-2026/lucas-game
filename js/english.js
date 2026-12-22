@@ -11,7 +11,7 @@
 
   const levels = EN_LEVELS.map((l) => ({ ...l, n: l.boss ? 10 : 8 }));
   const stations = EN_STATIONS;
-  const NAMES = { listen: '听词选图', pic: '看图选词', case: '大小写', letter: '首字母', sight: '高频词', sblank: '句子填空', sread: '读句选图', order: '排词成句', rhyme: '押韵' };
+  const NAMES = { listen: '听词选图', pic: '看图选词', case: '大小写', letter: '首字母', sight: '高频词', sblank: '句子填空', sread: '读句选图', order: '排词成句', rhyme: '押韵', spell: '拼单词' };
 
   // 单词出现在哪个例句里（学习卡用）
   function sentenceFor(w) {
@@ -146,6 +146,18 @@
         };
       },
     },
+    // 喂怪兽：听单词，按顺序点字母
+    spell: {
+      items: (lv) => poolWords(lv).filter((x) => /^[a-z]{3,4}$/.test(x.w)).map((x) => x.w),
+      make(w) {
+        const x = W[w], extra = shuffle('abcdefghiklmnoprstuw'.split('').filter((c) => !w.includes(c))).slice(0, 2);
+        return {
+          kind: 'spell', pic: x.e, text: '', textClass: 'en-word', sub: '按顺序把字母喂给小怪兽',
+          speak: [{ en: w }, '按顺序喂我字母吧！'], answer: w, choices: [w], tiles: shuffle([...w, ...extra]),
+          hint: { say: ['一个字母一个字母听：', { en: `${w.split('').join(', ')}. ${w}.` }], html: `<div class="en-sent">${w}</div>` }, learn: learnWord(x),
+        };
+      },
+    },
     rhyme: {
       items: () => EN_RHYMES.flatMap((g) => g.filter((w) => W[w])).filter((w) => EN_RHYMES.find((g) => g.includes(w)).filter((y) => W[y]).length >= 2),
       make(t) {
@@ -155,7 +167,7 @@
         return {
           kind: 'enw', pic: W[t].e, text: t, textClass: 'en-word', sub: '哪个词和它押韵（结尾听起来一样）？',
           speak: ['哪个词和', { en: t }, '的结尾听起来一样？'], answer: c, choices: shuffle([c, ...ds]), choiceEmo: Object.fromEntries([c, ...ds].map((y) => [y, W[y].e])),
-          hint: { say: ['读一读，听结尾：', { en: [t, c, ...ds].join(', ') }] }, learn: { en: true, w: `${t} · ${c}`, e: `${W[t].e}${W[c].e}`, zh: `${W[t].zh} · ${W[c].zh}`, s: `${t}, ${c}!`, szh: '它们押韵，结尾的声音一样。' },
+          hint: { say: ['读一读，听结尾：', ...[t, c, ...ds].map((y) => ({ en: y }))] }, learn: { en: true, w: `${t} · ${c}`, e: `${W[t].e}${W[c].e}`, zh: `${W[t].zh} · ${W[c].zh}`, s: `${t}, ${c}!`, szh: '它们押韵，结尾的声音一样。' },
         };
       },
     },

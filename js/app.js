@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v1.9';
+  const VERSION = 'v2.0';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -9,7 +9,7 @@
   // ================= 存档（保存在本机） =================
   const KEY = 'lucas-game-v1';
   const DEFAULT = () => ({
-    names: { cat: '汤姆', mouse: '杰瑞' },
+    names: { cat: 'Lucas 猫', mouse: '吱吱' },
     limit: 0,
     today: { date: '', sec: 0 },
     car: 'car',
@@ -17,6 +17,8 @@
     math: { stars: {}, diff: {}, up: {}, down: {}, review: [], stats: {}, wrongLog: [] },
     hanzi: { stars: {}, review: [], stats: {}, wrongLog: [] },
     english: { stars: {}, review: [], stats: {}, wrongLog: [] },
+    poem: { stars: {}, review: [], stats: {}, wrongLog: [] },
+    logic: { stars: {}, review: [], stats: {}, wrongLog: [] },
     cards: [],    // 汉字奖励：动物明信片
     magnets: [],  // 英文奖励：冰箱贴
   });
@@ -35,8 +37,12 @@
   // 每台设备一个 ID：统计按设备分开记，多设备同步时相加
   let DEV = null;
   try { DEV = localStorage.getItem('lucas-game-dev'); if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); localStorage.setItem('lucas-game-dev', DEV); } } catch (e) { DEV = 'dev'; }
+  const KEYS = ['math', 'hanzi', 'english', 'poem', 'logic'];
   function migrate() {
-    ['math', 'hanzi', 'english'].forEach((k) => {
+    // 角色换成自己的名字（家长改过的名字不动）
+    if (S.names.cat === '\u6c64\u59c6') S.names.cat = 'Lucas 猫';
+    if (S.names.mouse === '\u6770\u745e') S.names.mouse = '吱吱';
+    KEYS.forEach((k) => {
       const D = S[k];
       if (!D.statsBy) { D.statsBy = { [DEV]: D.stats || {} }; delete D.stats; }
       if (!D.mastered) D.mastered = {};
@@ -81,6 +87,8 @@
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
   // 机器朗读一句，读完时 resolve
   function speakP(text, lang) {
+    const v = window.Voice && Voice.speak(audio(), text, lang);   // 可爱童声；没有这一句才用系统朗读
+    if (v) return v;
     return new Promise((res) => {
       if (!('speechSynthesis' in window) || !text) return res();
       const en = lang === 'en';
@@ -103,7 +111,7 @@
   let voicesLoading = false;
   function loadVoices() {
     const c = audio(); if (!c || voicesLoading) return; voicesLoading = true;
-    const names = [...VOICE.praise, ...VOICE.wrong, ...VOICE.tease.map((t) => t[0]), 'C01', 'C02', 'C03', 'C04', 'C05', 'C06'];
+    const names = [...VOICE.praise, ...VOICE.wrong, ...VOICE.tease.map((t) => t[0]), 'C03', 'C05', 'C06'];
     names.forEach((n) => fetch(`voice/${n}.m4a`).then((r) => r.arrayBuffer())
       .then((buf) => new Promise((ok, no) => c.decodeAudioData(buf, ok, no)))
       .then((b) => { clips[n] = b; }).catch(() => { }));
@@ -112,6 +120,7 @@
   function stopVoice() {
     vTok++;
     if (curSrc) { try { curSrc.stop(); } catch (e) { } curSrc = null; }
+    if (window.Voice) Voice.stop();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
   }
   function playClip(name) {
@@ -189,13 +198,15 @@
   try { const v = localStorage.getItem(AVATAR_KEY); if (v) avatar = v === 'none' ? null : v; } catch (e) { }
   const rider = (who, mood) => actor(who, mood, avatar);
   const starsHtml = (n, max = 3) => Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'on' : ''}">★</span>`).join('');
-  const totalStars = () => ['math', 'hanzi', 'english'].reduce((t, k) => t + Object.values(S[k].stars).reduce((a, b) => a + b, 0), 0);
+  const totalStars = () => KEYS.reduce((t, k) => t + Object.values(S[k].stars).reduce((a, b) => a + b, 0), 0);
 
   // 科目：数学、汉字（以后加成语、英文）
   const SUBJECTS = {
     math: { key: 'math', icon: '🔢', name: '数学闯关', levels: MATH_LEVELS, stations: MATH_STATIONS },
     hanzi: { key: 'hanzi', icon: '🀄', name: '汉字闯关', levels: HanziGen.levels, stations: HanziGen.stations },
     english: { key: 'english', icon: '🔤', name: '英文闯关', levels: EnglishGen.levels, stations: EnglishGen.stations },
+    poem: { key: 'poem', icon: '📜', name: '古诗闯关', levels: PoemGen.levels, stations: PoemGen.stations },
+    logic: { key: 'logic', icon: '🧩', name: '思维闯关', levels: LOGIC_LEVELS, stations: LOGIC_STATIONS },
   };
   let cur = SUBJECTS.math;
   const SD = () => S[cur.key];
@@ -226,15 +237,15 @@
     screen(`
       <div class="splash">
         <h1>Lucas 的<br>闯关乐园</h1>
-        <div class="duo">${rider('tom', 'happy')}${rider('jerry')}</div>
+        <div class="duo">${rider('kitty', 'happy')}${rider('mousey')}</div>
         <button class="big go" id="go">开 始 ▶</button>
         ${standalone ? '' : '<p class="tip">在 Safari 点「分享」→「添加到主屏幕」，没有网络也能玩</p>'}
       </div>`, 'bg-sky');
     $('#go').onclick = () => {
       started = true; audio(); fx.win();
-      loadVoices();
+      loadVoices(); if (window.Voice) Voice.load();
       syncNow();
-      setTimeout(() => talk({ clip: 'C01', text: `Lucas，欢迎来到闯关乐园！帮${S.names.cat}抓住${S.names.mouse}吧！` }), 400);
+      setTimeout(() => say(`Lucas，欢迎来到闯关乐园！帮${S.names.cat}抓住${S.names.mouse}吧！`), 400);
       showHome();
     };
   }
@@ -258,12 +269,12 @@
       <div class="world">
         <div class="waves"></div>
         <span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span>
-        <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M24 32 Q50 6 74 30 Q66 52 50 54 Q34 56 25 74 Q50 98 75 74"/></svg>
-        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M30 17 Q74 14 70 39 Q68 54 30 61 Q24 78 70 84"/></svg>
+        <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M18 30 Q34 8 50 28 Q66 8 82 30 Q92 52 82 76 Q66 96 50 76 Q34 96 18 76"/></svg>
+        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 14 Q50 4 74 14 Q90 28 74 41 Q50 50 26 41 Q10 56 26 69 Q50 80 74 69 Q80 88 50 91"/></svg>
         ${MapArt.ISLANDS.map((t) => `
           <button class="isle ${t.open ? '' : 'locked'}" data-id="${t.id}">
             ${MapArt.island(t)}
-            ${cur.key === t.id ? `<div class="me">${rider('tom', 'happy')}</div>` : ''}
+            ${cur.key === t.id ? `<div class="me">${rider('kitty', 'happy')}</div>` : ''}
             <span class="isle-label"><b>${t.name}</b><small>${t.open ? prog(t.id) : t.sub}</small></span>
             ${t.open ? '' : '<span class="isle-lock">🔒</span>'}
           </button>`).join('')}
@@ -284,11 +295,11 @@
 
   // ================= 岛内地图：一关一座城堡 =================
   const levelById = (id) => cur.levels.find((l) => l.id === id);
-  const isUnlocked = (id) => id === 1 || (SD().stars[id - 1] || 0) > 0;
+  const isUnlocked = (id) => id === 1 || (SD().stars[id - 1] || 0) > 0 || id <= (SD().skip || 0) + 1;
   function showMap() {
     if (outOfFuel()) return showFuelOut();
     const t = themeOf(cur.key), D = SD(), lvs = cur.levels;
-    const next = lvs.find((l) => isUnlocked(l.id) && !D.stars[l.id]);
+    const next = lvs.find((l) => isUnlocked(l.id) && !D.stars[l.id] && l.id > (D.skip || 0)) || lvs.find((l) => isUnlocked(l.id) && !D.stars[l.id]);
     const rowH = Math.round(Math.max(130, Math.min(175, Math.min(innerWidth, innerHeight) * 0.24)));
     const { pts, d, height } = MapArt.trail(lvs.length, rowH, Math.round(rowH * 0.95));
     const idx = (id) => lvs.findIndex((l) => l.id === id);
@@ -307,7 +318,7 @@
     const nodes = lvs.map((lv, i) => {
       const p = pts[i], open = isUnlocked(lv.id), st3 = D.stars[lv.id] || 0, isNext = next && next.id === lv.id;
       return `<button class="castle ${lv.boss ? 'boss' : ''} ${open ? '' : 'locked'} ${st3 ? 'done' : ''} ${isNext ? 'next' : ''}" data-id="${lv.id}" style="left:${p.x}%;top:${p.y}px">
-        ${isNext ? `<span class="me">${rider('tom', 'happy')}</span>` : ''}
+        ${isNext ? `<span class="me">${rider('kitty', 'happy')}</span>` : ''}
         ${MapArt.castle(t.castle, { boss: lv.boss })}
         <span class="badge">${open ? (lv.boss ? '王' : lv.id) : '🔒'}</span>
         <span class="cname">${lv.name}</span>
@@ -384,8 +395,10 @@
 
   function startLevel(lv) {
     if (outOfFuel()) return showFuelOut();
+    if (cur.key === 'logic') return startLogic(lv);
     let plan;
-    if (cur.key === 'hanzi') plan = HanziGen.plan(lv, S.hanzi.review);
+    if (cur.key === 'poem') plan = PoemGen.plan(lv, S.poem.review);
+    else if (cur.key === 'hanzi') plan = HanziGen.plan(lv, S.hanzi.review);
     else if (cur.key === 'english') plan = EnglishGen.plan(lv, S.english.review);
     else {
       const n = lv.n || (lv.boss ? 10 : 8);
@@ -402,8 +415,56 @@
     run = { subj: cur, lv, plan, n: plan.length, i: 0, wrong: 0, q: null, wrongThis: 0, t0: Date.now(), seen: new Set() };
     renderPlay();
     fx.vroom();
+    if (lv.learn) return showPoem(lv, nextQ);
     say(`第 ${lv.id} 关，${lv.name}！`);
-    setTimeout(nextQ, 1200);
+    setTimeout(nextQ, 1800);
+  }
+
+  // ================= 古诗：先听一遍 =================
+  function showPoem(lv, done) {
+    const p = PoemGen.POEM[lv.poems[0]], card = $('#qcard');
+    $('.play').className = 'play m-poem';
+    card.className = 'qcard poem pop';
+    card.innerHTML = `<div class="po-t">《${p.t}》 <small>${p.dy} · ${p.by}</small></div>
+      <div class="po-b"><span class="po-e">${p.e}</span><div>${p.lines.map((l, i) => `<button class="po-l" data-i="${i}">${l}</button>`).join('')}</div></div><p class="po-m">${p.mean}</p>`;
+    $('#choices').className = 'choices one';
+    $('#choices').innerHTML = '<button class="big ghost" id="poAgain">🔊 再听一遍</button><button class="big" id="poGo">开始闯关 ▶</button>';
+    const ls = [...card.querySelectorAll('.po-l')]; let tok = 0;
+    const read = async () => {
+      const my = ++tok;
+      await say(`${p.t}。`);
+      for (let i = 0; i < 4; i++) { if (my !== tok || !card.isConnected) return; ls.forEach((x, k) => x.classList.toggle('on', k === i)); await say(p.lines[i]); }
+      if (my !== tok) return; ls.forEach((x) => x.classList.remove('on')); say(p.mean);
+    };
+    ls.forEach((b, i) => b.onclick = () => { tok++; ls.forEach((x) => x.classList.toggle('on', x === b)); say(p.lines[i]); });
+    $('#poAgain').onclick = () => { fx.tap(); read(); };
+    $('#poGo').onclick = () => { tok++; fx.tap(); $('.play').className = 'play'; done(); };
+    $('#speak').onclick = () => run && (run.q ? say(run.q.speak) : read());
+    read();
+  }
+
+  // ================= 思维迷宫岛：七巧板、编程小车 =================
+  function startLogic(lv) {
+    const me = run = { subj: cur, lv, n: lv.steps.length, i: 0, wrong: 0, t0: Date.now(), miss: 0 };
+    screen(`<div class="play logic"><header class="bar"><button class="pill" id="quit">✕</button><div class="progress">${lv.steps.map(() => '<i></i>').join('')}</div><button class="pill" id="speak">🔊</button></header><div class="lg-box" id="lgBox"></div></div>`, 'bg-road');
+    $('#quit').onclick = () => {
+      fx.tap();
+      const m = modal('<p>要离开这一关吗？</p><div class="row"><button class="big" id="stay">继续玩</button><button class="big ghost" id="leave">离开</button></div>');
+      $('#stay', m).onclick = () => m.remove();
+      $('#leave', m).onclick = () => { m.remove(); stopVoice(); run = null; showMap(); };
+    };
+    let last = ''; const speak = (t) => { last = t; return say(t); };
+    $('#speak').onclick = () => say(last);
+    const step = () => {
+      if (run !== me) return;
+      // 走错路线是编程的一部分：每 3 次才算一次“答错”
+      me.wrong = Math.floor(me.miss / 3);
+      if (me.i >= me.n) return finishLevel();
+      app.querySelectorAll('.progress i').forEach((el, k) => { el.className = k < me.i ? 'done' : k === me.i ? 'cur' : ''; });
+      const st = lv.steps[me.i];
+      Play[st.tan ? 'tangram' : 'code']($('#lgBox'), st, { fx, say: speak, alive: () => run === me, miss: () => { me.miss++; }, next: () => { me.i++; step(); } });
+    };
+    step();
   }
 
   function renderPlay() {
@@ -415,27 +476,45 @@
           <div class="progress">${Array.from({ length: run.n }, (_, i) => `<i data-i="${i}"></i>`).join('')}</div>
           <button class="pill" id="speak">🔊</button>
         </header>
-        <div class="road ${lv.boss ? 'boss' : ''}">
+        ${lv.boss ? `<div class="arena">
+          <div class="ar-hero">${rider('kitty')}</div><span class="ar-shot" id="shot">🧀</span>
+          <div class="ar-foe" id="foe"><div class="ar-hp" id="hp"></div><i>🐭</i><div class="bubble" id="bubble"></div></div>
+          <div class="ar-combo" id="combo"></div></div>` : ''}
+        <div class="road" ${lv.boss ? 'hidden' : ''}>
           <div class="lane"></div>
           <img class="cheese" src="img/cheese.png" alt="">
-          <div id="jerry" class="pos">${rider('jerry')}<div class="bubble" id="bubble"></div></div>
-          <div id="tom" class="pos">${rider('tom')}</div>
+          <div id="mousey" class="pos">${rider('mousey')}${lv.boss ? '' : '<div class="bubble" id="bubble"></div>'}</div>
+          <div id="kitty" class="pos">${rider('kitty')}</div>
         </div>
         <div class="qcard" id="qcard"></div>
         <div class="choices" id="choices"></div>
       </div>`, 'bg-road');
-    moveTom();
+    moveKitty(); drawHp();
     $('#quit').onclick = () => {
       fx.tap();
       const m = modal(`<p>要离开这一关吗？</p><div class="row"><button class="big" id="stay">继续玩</button><button class="big ghost" id="leave">离开</button></div>`);
       $('#stay', m).onclick = () => m.remove();
-      $('#leave', m).onclick = () => { m.remove(); speechSynthesis && speechSynthesis.cancel(); run = null; showMap(); };
+      $('#leave', m).onclick = () => { m.remove(); stopVoice(); run = null; showMap(); };
     };
     $('#speak').onclick = () => run && run.q && say(run.q.speak);
   }
 
-  function moveTom(final) {
-    const t = $('#tom'); if (!t) return;
+  // ---------- Boss 战：一题一格血，连对 3 题暴击特效 ----------
+  function drawHp() { const h = $('#hp'); if (h) h.innerHTML = Array.from({ length: run.n }, (_, i) => `<i class="${i < run.n - run.i ? 'on' : ''}"></i>`).join(''); }
+  function bossHit(first) {
+    const foe = $('#foe'); if (!foe) return;
+    run.combo = first ? (run.combo || 0) + 1 : 0;
+    const shot = $('#shot'); shot.classList.remove('fly'); void shot.offsetWidth; shot.classList.add('fly');
+    setTimeout(() => {
+      if (!run || !foe.isConnected) return;
+      drawHp(); foe.classList.remove('hit'); void foe.offsetWidth; foe.classList.add('hit'); tone(180, 0.12, 'square', 0.1, 0, 0.5);
+      $('#combo').textContent = run.combo >= 3 ? `💥 ${run.combo} 连击！` : run.combo === 2 ? '2 连击！' : '';
+      if (run.i >= run.n) foe.querySelector(':scope > i').textContent = '😵';
+    }, 420);
+  }
+
+  function moveKitty(final) {
+    const t = $('#kitty'); if (!t) return;
     const pct = final ? 70 : 4 + (run.i / run.n) * 58;
     t.style.left = pct + '%';
   }
@@ -445,7 +524,8 @@
     if (run.i >= run.n) return finishLevel();
     const step = run.plan[run.i];
     let q;
-    if (run.subj.key === 'hanzi') q = step.review ? HanziGen.make(step.review.c, step.review.type, run.lv) : HanziGen.make(step.c, step.type, run.lv);
+    if (run.subj.key === 'poem') { const it = step.review || step; q = PoemGen.make(it.type, it.item); }
+    else if (run.subj.key === 'hanzi') q = step.review ? HanziGen.make(step.review.c, step.review.type, run.lv) : HanziGen.make(step.c, step.type, run.lv);
     else if (run.subj.key === 'english') q = step.review ? EnglishGen.make(step.review.type, run.lv, step.review.item) : EnglishGen.make(step.type, run.lv, undefined, run.seen);
     else if (step.review) q = MathGen.build(step.review.type, step.review.d, step.review.p);
     else {
@@ -457,6 +537,8 @@
     run.q = q; run.wrongThis = 0;
     app.querySelectorAll('.progress i').forEach((el, k) => el.className = k < run.i ? 'done' : k === run.i ? 'cur' : '');
 
+    const mode = pickMode(q);
+    $('.play').className = 'play' + (mode ? ' m-' + mode : q.zh ? ' m-poem' : '');
     const card = $('#qcard');
     card.className = 'qcard ' + q.kind;
     card.innerHTML = `
@@ -468,31 +550,50 @@
       <div class="hint" id="hint" hidden></div>`;
     card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
 
+    renderChoices(q, card, mode);
+    const lt = $('.qtext.listen', card); if (lt) lt.onclick = () => say(q.speak);
+    say(q.speak);
+  }
+
+  // 这道题怎么玩：前几题点选，后面换成赛车（数学、英文）、打老鼠（汉字、高频词）；拼单词固定喂怪兽。Boss 关全部点选 + 血条
+  function pickMode(q) {
+    if (q.kind === 'spell') return 'spell';
+    const late = run.i >= Math.floor(run.n * 0.4), k = run.subj.key;
+    if (run.lv.boss || !late || q.choices.length < 3) return null;
+    if (k === 'math') return q.kind === 'num' && !q.svg && !q.pic && !q.sub ? 'racer' : null;
+    if (k === 'hanzi') return q.kind === 'hz' ? 'whack' : null;
+    if (k === 'english') return q.type === 'sight' ? 'whack' : ['listen', 'pic', 'sblank'].includes(q.type) ? 'racer' : null;
+    return null;
+  }
+
+  function renderChoices(q, card, mode, dead) {
     const ch = $('#choices');
     ch.className = 'choices n' + q.choices.length;
     const label = (c) => q.kind === 'cmp' ? `<b>${c}</b><small>${{ '>': '大于', '<': '小于', '=': '等于' }[c]}</small>`
+      : q.kind === 'line' ? `<b class="ln">${c}</b>`
       : q.choiceEmo ? `<i class="ce">${q.choiceEmo[c]}</i><b>${c}</b>` : `<b>${c}</b>`;
     ch.classList.toggle('hz', q.kind === 'hz'); ch.classList.toggle('emo', q.kind === 'hzpic' || q.kind === 'emo');
     ch.classList.toggle('en', q.kind === 'en'); ch.classList.toggle('enw', q.kind === 'enw'); ch.classList.toggle('txt', q.kind === 'txt');
-    if (q.kind === 'order') renderOrder(q, card, ch);
+    if (mode) {
+      Play[mode]({ q, box: ch, label, fx, say, answer, avatar, alive: () => run && run.q === q && !run.locked });
+      if (mode !== 'spell') ch.classList.add(q.kind === 'hz' ? 'hz' : q.kind === 'emo' ? 'emo' : q.kind === 'enw' ? 'enw' : 'num');
+    } else if (q.kind === 'order') renderOrder(q, card, ch);
     else {
       ch.innerHTML = q.choices.map((c) => `<button class="choice" data-v="${c}">${label(c)}</button>`).join('');
-      ch.querySelectorAll('.choice').forEach((b) => b.onclick = () => answer(b));
+      ch.querySelectorAll('.choice').forEach((b) => { if (b.dataset.v === dead) { b.disabled = true; b.classList.add('wrong'); } b.onclick = () => answer(b); });
     }
-    const lt = $('.qtext.listen', card); if (lt) lt.onclick = () => say(q.speak);
-    say(q.speak);
   }
 
   // 排词成句：点单词放进句子，点句子里的词放回去；排满了自动检查
   function renderOrder(q, card, ch) {
     const slots = document.createElement('div'); slots.className = 'slots';
     card.querySelector('.qtext').replaceWith(slots);
-    ch.className = 'choices tiles';
+    ch.className = 'choices tiles' + (q.zh ? ' zh' : ''); if (q.zh) slots.classList.add('zh');
     const placed = [];
     const draw = () => {
       slots.innerHTML = q.choices.map((_, i) => placed[i] !== undefined ? `<button class="slot full" data-i="${i}">${q.choices[placed[i]]}</button>` : '<span class="slot"></span>').join('') + `<span class="punct">${q.punct}</span>`;
       ch.innerHTML = q.choices.map((w, i) => `<button class="choice tile ${placed.includes(i) ? 'used' : ''}" data-i="${i}">${w}</button>`).join('');
-      ch.querySelectorAll('.tile:not(.used)').forEach((b) => b.onclick = () => { if (run.locked) return; fx.tap(); placed.push(+b.dataset.i); say([{ en: q.choices[+b.dataset.i] }]); draw(); check(); });
+      ch.querySelectorAll('.tile:not(.used)').forEach((b) => b.onclick = () => { if (run.locked) return; fx.tap(); placed.push(+b.dataset.i); say(q.zh ? q.choices[+b.dataset.i] : [{ en: q.choices[+b.dataset.i] }]); draw(); check(); });
       slots.querySelectorAll('.slot.full').forEach((b) => b.onclick = () => { if (run.locked) return; placed.splice(+b.dataset.i); draw(); });
     };
     const check = () => {
@@ -519,9 +620,9 @@
       if (isMath && !q.isReview) adapt(q.type, run.lv, first);
       if (first && q.isReview) { D.review = D.review.filter((r) => r.key !== q.key); D.mastered[q.key] = Date.now(); }
       const praised = talk({ clip: VOICE.praise, text: pick(PRAISE) });
-      run.i++; moveTom();
-      $('#tom .actor').classList.add('zoom');
-      setTimeout(() => { const r = $('#tom .actor'); if (r) r.classList.remove('zoom'); }, 600);
+      run.i++; moveKitty(); bossHit(first);
+      $('#kitty .actor').classList.add('zoom');
+      setTimeout(() => { const r = $('#kitty .actor'); if (r) r.classList.remove('zoom'); }, 600);
       save();
       const go = () => { if (run) { run.locked = false; nextQ(); } };
       // 等夸奖说完再弹学习卡，但最多等 2.5 秒
@@ -534,6 +635,7 @@
         if (isMath && !q.isReview) adapt(q.type, run.lv, false);
         if (!D.review.some((r) => r.key === q.key)) {
           D.review.push(isMath ? { type: q.type, d: q.d, p: q.p, key: q.key, at: Date.now() }
+            : run.subj.key === 'poem' ? { type: q.type, item: q.item, key: q.key, at: Date.now() }
             : run.subj.key === 'english' ? { type: q.type, item: q.item, lv: run.lv.id, key: q.key, at: Date.now() }
               : { type: q.type, c: q.c, key: q.key, at: Date.now() });
           if (D.review.length > 30) D.review.shift();
@@ -543,18 +645,21 @@
         save();
       }
       run.wrongThis++;
-      jerryTease();
+      run.combo = 0;
+      mouseTease();
+      // 赛车、打老鼠答错了：换回点选，慢慢看提示再答
+      if (/m-(racer|whack)/.test($('.play').className)) setTimeout(() => { if (run && run.q === q && !run.locked) { $('.play').className = 'play'; renderChoices(q, $('#qcard'), null, v); } }, 900);
       showHint(q);
     }
   }
 
-  function jerryTease() {
+  function mouseTease() {
     const b = $('#bubble'); if (!b) return;
     const [clip, text] = pick(VOICE.tease);
     run.teaseClip = { clip };
     b.textContent = text; b.classList.add('show');
-    $('#jerry .actor').classList.add('wiggle');
-    setTimeout(() => { b.classList.remove('show'); const r = $('#jerry .actor'); if (r) r.classList.remove('wiggle'); }, 1600);
+    const ma = $('#mousey .actor'); if (ma) ma.classList.add('wiggle');
+    setTimeout(() => { b.classList.remove('show'); const r = $('#mousey .actor'); if (r) r.classList.remove('wiggle'); }, 1600);
   }
 
   // ================= 提示 =================
@@ -609,6 +714,7 @@
 
   // ================= 汉字学习卡 =================
   function showLearn(it, done) {
+    $('.play').className = 'play';
     if (it.en) return showLearnEn(it, done);
     const card = $('#qcard'); if (!card) return;
     const hl = (str) => str.split(it.c).join(`<em>${it.c}</em>`);
@@ -646,10 +752,12 @@
   const REWARD = {
     math: { list: () => VEHICLES, owned: () => S.cars, word: '辆新车', say: (r) => [{ clip: 'C03', text: '你获得了一辆新车！' }, r.name + '！'], label: (r) => r.name },
     hanzi: { list: () => POSTCARDS, owned: () => S.cards, word: '张动物明信片', say: (r) => [`你获得了一张动物明信片：${r.name}！`], label: (r) => r.name },
+    logic: { list: () => VEHICLES, owned: () => S.cars, word: '辆新车', say: (r) => [{ clip: 'C03', text: '你获得了一辆新车！' }, r.name + '！'], label: (r) => r.name },
+    poem: { list: () => POSTCARDS, owned: () => S.cards, word: '张动物明信片', say: (r) => [`你获得了一张动物明信片：${r.name}！`], label: (r) => r.name },
     english: { list: () => MAGNETS, owned: () => S.magnets, word: '个冰箱贴', say: (r) => [`你获得了一个冰箱贴：${r.place}，${r.name}！`], label: (r) => `${r.place} · ${r.name}` },
   };
-  const rewardArt = (kind, r, small) => kind === 'math' ? `<span class="veh-art"><span class="${r.rb ? 'rainbow' : ''}" ${r.fl ? `style="filter:${r.fl}"` : ''}>${r.e}</span></span>`
-    : kind === 'hanzi' ? `<span class="postcard ${small ? 'sm' : ''}" style="--bg:${r.bg}"><span class="stamp">${r.e}</span><span class="pc-e">${r.e}</span><span class="pc-name">${r.name}</span>${small ? '' : `<span class="pc-home">住在：${r.home}</span>`}</span>`
+  const rewardArt = (kind, r, small) => kind === 'math' || kind === 'logic' ? `<span class="veh-art"><span class="${r.rb ? 'rainbow' : ''}" ${r.fl ? `style="filter:${r.fl}"` : ''}>${r.e}</span></span>`
+    : kind === 'hanzi' || kind === 'poem' ? `<span class="postcard ${small ? 'sm' : ''}" style="--bg:${r.bg}"><span class="stamp">${r.e}</span><span class="pc-e">${r.e}</span><span class="pc-name">${r.name}</span>${small ? '' : `<span class="pc-home">住在：${r.home}</span>`}</span>`
       : `<span class="magnet ${small ? 'sm' : ''}" style="--c:${r.color}"><span class="mg-flag">${r.flag}</span><span class="mg-e">${r.e}</span><span class="mg-place">${r.place}</span>${small ? '' : `<span class="mg-name">${r.name}</span>`}</span>`;
 
   // ================= 通关 =================
@@ -665,19 +773,17 @@
     if (firstClear) { newR = RW.list().find((v) => !RW.owned().includes(v.id)) || null; if (newR) RW.owned().push(newR.id); }
     save(); syncNow();
     // 抓住动画
-    moveTom(true);
-    $('#jerry').innerHTML = rider('jerry', 'dizzy');
-    $('#qcard').innerHTML = ''; $('#choices').innerHTML = '';
+    if ($('#kitty')) { $('.play').className = 'play'; moveKitty(true); $('#mousey').innerHTML = rider('mousey', 'dizzy'); $('#qcard').innerHTML = ''; $('#choices').innerHTML = ''; }
     fx.vroom();
     setTimeout(() => {
       fx.win(); confetti();
-      talk({ clip: 'C02', text: `抓到啦！${S.names.cat}抓住了${S.names.mouse}！` }, ...(newR ? RW.say(newR) : []));
+      talk(run.subj.key === 'logic' ? '太厉害啦，全部完成！' : `抓到啦！${S.names.cat}抓住了${S.names.mouse}！`, ...(newR ? RW.say(newR) : []));
       const secs = Math.round((Date.now() - run.t0) / 1000);
       const next = levelById(lv.id + 1);
       const fuel = outOfFuel();
       const m = modal(`
-        <h2>抓到啦！</h2>
-        <div class="caught">${rider('tom', 'happy')}<div class="cage">${rider('jerry', 'dizzy')}</div></div>
+        <h2>${run.subj.key === 'logic' ? '完成啦！' : lv.boss ? '打败 Boss 啦！' : '抓到啦！'}</h2>
+        <div class="caught">${rider('kitty', 'happy')}<div class="cage">${rider('mousey', 'dizzy')}</div></div>
         <div class="bigstars">${starsHtml(0)}</div>
         <p class="meta">用时 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒 · 答错 ${wrong} 次</p>
         ${newR ? `<div class="newcar">${rewardArt(rkind, newR, true)}<span>获得一${RW.word}：<b>${RW.label(newR)}</b></span></div>` : ''}
@@ -703,7 +809,7 @@
   let shelfTab = 'math';
   function showGarage(tab) {
     if (tab) shelfTab = tab;
-    const TABS = [['math', '🚗 小汽车', '数学'], ['hanzi', '💌 动物明信片', '汉字'], ['english', '🧲 冰箱贴', '英文']];
+    const TABS = [['math', '🚗 小汽车', '数学、思维'], ['hanzi', '💌 动物明信片', '汉字、古诗'], ['english', '🧲 冰箱贴', '英文']];
     const RW = REWARD[shelfTab], list = RW.list(), owned = RW.owned();
     screen(`
       <header class="bar"><button class="pill" id="back">◀ 世界地图</button><div class="ribbon">我的收藏</div><div class="pill">${owned.length}/${list.length}</div></header>
@@ -730,11 +836,11 @@
     screen(`
       <div class="splash">
         <h1>今天的油用完啦</h1>
-        <div class="duo">${rider('tom', 'sleep')}</div>
+        <div class="duo">${rider('kitty', 'sleep')}</div>
         <p class="hello">${S.names.cat}要去加油、睡觉啦，明天再来抓${S.names.mouse}吧！</p>
         <button class="gear" id="gear" aria-label="家长">⚙️</button>
       </div>`, 'bg-night');
-    talk({ clip: 'C04', text: `今天的油用完啦，${S.names.cat}要睡觉了，明天再来吧！` });
+    say(`今天的油用完啦，${S.names.cat}要睡觉了，明天再来吧！`);
     $('#gear').onclick = () => { fx.tap(); parentGate(); };
   }
 
@@ -783,7 +889,7 @@
           <label>猫：<input id="ncat" value="${S.names.cat}"></label>
           <label>老鼠：<input id="nmouse" value="${S.names.mouse}"></label></section>
         <section><h3>猫头像（Lucas 的照片）</h3>
-          <div class="ava-row"><div class="ava-prev">${rider('tom', 'happy')}</div>
+          <div class="ava-row"><div class="ava-prev">${rider('kitty', 'happy')}</div>
           <div><label class="mini file">📷 选择照片<input type="file" id="photo" accept="image/*" hidden></label>
           ${avatar ? '<button class="mini" id="noPhoto">去掉照片</button>' : ''}
           ${avatar !== AVATAR_DEFAULT ? '<button class="mini" id="defPhoto">用回默认照片</button>' : ''}
@@ -796,7 +902,8 @@
                <p class="note">iPhone、iPad、电脑都粘贴同一把密钥，进度就会自动合并。没网时照常玩，联网后自动同步。</p>`}
         </section>
         <section><h3>声音</h3>
-          <label><input type="checkbox" id="mom" ${S.momVoice === false ? '' : 'checked'}> 用妈妈的录音（夸奖、鼓励、通关等），关掉就全部用机器朗读</label></section>
+          <label><input type="checkbox" id="mom" ${S.momVoice === false ? '' : 'checked'}> 用妈妈的录音（夸奖、鼓励、通关等），关掉就全部用童声朗读</label>
+          <p class="note">题目朗读：${window.Voice && Voice.ready ? '✅ 童声已下载好，没网也能用' : '⏳ 童声还在下载（约 20 MB），下载完之前先用系统朗读'}</p></section>
         <section><h3>每天时长</h3>
           <label>每天可以玩 <select id="limit">${[10, 15, 20, 30, 45, 60, 0].map((n) => `<option value="${n}" ${S.limit === n ? 'selected' : ''}>${n ? n + ' 分钟' : '不限'}</option>`).join('')}</select></label>
           <p>今天已玩 ${Math.floor(S.today.sec / 60)} 分钟 <button class="mini" id="resetToday">重置今天</button></p></section>
@@ -813,11 +920,14 @@
           <table><tr><th>题型</th><th>做过</th><th>一次答对</th></tr>${enRows}</table>
           <p>待复习：${S.english.review.length} 道 · 已通关 ${Object.keys(S.english.stars).length}/${EnglishGen.levels.length} 关</p>
           <h4>最近答错</h4><ul class="log">${enLog}</ul></section>
+        <section><h3>英文快速通道</h3>
+          <p>前 15 关是 RAZ aa–B 级的复习内容，可以直接从第 16 关（C 级）开始。跳过的关卡以后还能回来玩。</p>
+          <button class="mini" id="skipEn">${S.english.skip ? '✅ 已开通（点一下取消）' : '🚀 解锁到第 16 关'}</button></section>
         <section><h3>危险操作</h3><button class="mini danger" id="wipe">清空全部进度</button></section>
       </div>`, 'bg-plain');
     $('#back').onclick = () => {
       const before = JSON.stringify([S.names, S.limit, S.momVoice]);
-      S.names = { cat: $('#ncat').value.trim() || '汤姆', mouse: $('#nmouse').value.trim() || '杰瑞' };
+      S.names = { cat: $('#ncat').value.trim() || 'Lucas 猫', mouse: $('#nmouse').value.trim() || '吱吱' };
       S.limit = +$('#limit').value; S.momVoice = $('#mom').checked;
       if (JSON.stringify([S.names, S.limit, S.momVoice]) !== before) S.setAt = Date.now();
       save(); syncNow(); showHome();
@@ -841,6 +951,7 @@
     const np = $('#noPhoto'); if (np) np.onclick = () => { avatar = null; try { localStorage.setItem(AVATAR_KEY, 'none'); } catch (e) { } showParent(); };
     const dp = $('#defPhoto'); if (dp) dp.onclick = () => { avatar = AVATAR_DEFAULT; try { localStorage.removeItem(AVATAR_KEY); } catch (e) { } showParent(); };
     $('#resetToday').onclick = () => { S.today = { date: todayStr(), sec: 0 }; save(); showParent(); };
+    $('#skipEn').onclick = () => { S.english.skip = S.english.skip ? 0 : 15; S.english.skipAt = Date.now(); save(); syncNow(); showParent(); };
     $('#wipe').onclick = () => {
       const m = modal(`<p>确定清空所有星星、车库和记录吗？不能恢复。</p><div class="row"><button class="big ghost" id="no">取消</button><button class="big danger" id="yes">清空</button></div>`);
       $('#no', m).onclick = () => m.remove();

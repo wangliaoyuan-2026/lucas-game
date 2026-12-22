@@ -255,7 +255,7 @@ window.EN_RHYMES = [
 
 // 关卡：types 题型；topics 单词主题；tags 句子标签；letters 字母关用；sight 高频词组
 //   listen 听词选图 / pic 看图选词 / case 大小写 / letter 首字母 / sight 高频词
-//   sblank 句子填空 / sread 读句选图 / order 排词成句 / rhyme 押韵
+//   sblank 句子填空 / sread 读句选图 / order 排词成句 / rhyme 押韵 / spell 拼单词（喂怪兽）
 window.EN_STATIONS = [
   { name: '第 1 站 · ABC 字母湾', levels: [1, 2, 3, 4, 5] },
   { name: '第 2 站 · I see 观景台', levels: [6, 7, 8, 9, 10] },
@@ -266,30 +266,30 @@ window.EN_STATIONS = [
 window.EN_LEVELS = [
   { id: 1, name: '字母 A–M', types: ['case', 'letter'], letters: 'ABCDEFGHIJKLM', topics: ['animal', 'food', 'home'] },
   { id: 2, name: '字母 N–Z', types: ['case', 'letter'], letters: 'NOPRSTWYZ', topics: ['animal', 'food', 'home', 'weather', 'transport'] },
-  { id: 3, name: 'Animals 动物', types: ['listen', 'pic', 'letter'], topics: ['animal'] },
+  { id: 3, name: 'Animals 动物', types: ['listen', 'pic', 'letter', 'spell'], topics: ['animal'] },
   { id: 4, name: 'Colors 颜色', types: ['listen', 'pic', 'sblank'], topics: ['color'], tags: ['color'] },
   { id: 5, name: 'Boss：字母大挑战', boss: true, types: ['case', 'letter', 'listen', 'pic'], letters: 'ABCDEFGHIJKLMNOPRSTWYZ', topics: ['animal', 'color', 'food'] },
 
-  { id: 6, name: 'I see 我看见', types: ['listen', 'pic', 'sread', 'sblank'], topics: ['animal', 'weather'], tags: ['see'] },
-  { id: 7, name: 'I like 我喜欢', types: ['listen', 'pic', 'sblank', 'sread'], topics: ['food'], tags: ['like'] },
-  { id: 8, name: 'My body 身体', types: ['listen', 'pic', 'sread'], topics: ['body'], tags: ['body'] },
+  { id: 6, name: 'I see 我看见', types: ['listen', 'pic', 'sread', 'sblank', 'spell'], topics: ['animal', 'weather'], tags: ['see'] },
+  { id: 7, name: 'I like 我喜欢', types: ['listen', 'pic', 'sblank', 'sread', 'spell'], topics: ['food'], tags: ['like'] },
+  { id: 8, name: 'My body 身体', types: ['listen', 'pic', 'sread', 'spell'], topics: ['body'], tags: ['body'] },
   { id: 9, name: 'Sight words 1', types: ['sight', 'sight', 'sblank'], sight: 1, tags: ['see', 'like', 'color'] },
   { id: 10, name: 'Boss：I see I like', boss: true, types: ['listen', 'pic', 'sread', 'sblank', 'sight'], sight: 1, topics: ['animal', 'food', 'body'], tags: ['see', 'like', 'body'] },
 
   { id: 11, name: 'I can 我会做', types: ['listen', 'pic', 'sblank', 'sread'], topics: ['action'], tags: ['can'] },
-  { id: 12, name: 'My home 我的家', types: ['listen', 'pic', 'sread', 'order'], topics: ['family', 'home'], tags: ['home'] },
+  { id: 12, name: 'My home 我的家', types: ['listen', 'pic', 'sread', 'order', 'spell'], topics: ['family', 'home'], tags: ['home'] },
   { id: 13, name: 'Clothes 穿衣服', types: ['listen', 'pic', 'sblank', 'order'], topics: ['clothes'], tags: ['clothes'] },
   { id: 14, name: 'Sight words 2', types: ['sight', 'sight', 'order'], sight: 2, tags: ['can', 'home', 'prep'] },
   { id: 15, name: 'Boss：I can 大挑战', boss: true, types: ['listen', 'pic', 'sblank', 'sread', 'order', 'sight'], sight: 2, topics: ['action', 'family', 'home', 'clothes'], tags: ['can', 'home', 'clothes'] },
 
-  { id: 16, name: 'Seasons 四季天气', types: ['listen', 'pic', 'sread', 'sblank'], topics: ['weather', 'season'], tags: ['weather'] },
+  { id: 16, name: 'Seasons 四季天气', types: ['listen', 'pic', 'sread', 'sblank', 'spell'], topics: ['weather', 'season'], tags: ['weather'] },
   { id: 17, name: 'We buy 去购物', types: ['pic', 'sblank', 'sread', 'order'], topics: ['food'], tags: ['shop', 'like'] },
   { id: 18, name: 'What can I be 职业', types: ['listen', 'pic', 'sread', 'sblank'], topics: ['job'], tags: ['job'] },
   { id: 19, name: 'Feelings 心情', types: ['listen', 'pic', 'sread', 'sblank'], topics: ['feel'], tags: ['feel'] },
   { id: 20, name: 'Boss：四季小镇', boss: true, types: ['listen', 'pic', 'sread', 'sblank', 'order'], topics: ['weather', 'season', 'job', 'feel'], tags: ['weather', 'shop', 'job', 'feel'] },
 
   { id: 21, name: 'Shapes & numbers', types: ['listen', 'pic', 'sread'], topics: ['shape', 'number'], tags: ['shape'] },
-  { id: 22, name: 'Wheels 交通工具', types: ['listen', 'pic', 'sblank', 'order'], topics: ['transport'], tags: ['go'] },
+  { id: 22, name: 'Wheels 交通工具', types: ['listen', 'pic', 'sblank', 'order', 'spell'], topics: ['transport'], tags: ['go'] },
   { id: 23, name: 'Rhymes 押韵', types: ['rhyme', 'rhyme', 'letter'], topics: ['animal', 'home', 'food'] },
   { id: 24, name: 'Sentences 造句', types: ['order', 'sread', 'order'], tags: ['prep', 'animal', 'go', 'can'] },
   { id: 25, name: 'Boss：总决赛', boss: true, types: ['listen', 'pic', 'letter', 'sight', 'sblank', 'sread', 'order', 'rhyme'], sight: 2, topics: ['animal', 'food', 'action', 'transport', 'weather'], tags: ['see', 'like', 'can', 'go', 'prep', 'animal'] },

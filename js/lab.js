@@ -171,7 +171,7 @@
   // ================= 2. 打老鼠 =================
   const whack = {
     id: 'whack', icon: '🐭', name: '打老鼠', cat: '反应', subjects: ['hanzi', 'sight', 'math'],
-    desc: '杰瑞们从洞里钻出来，举着牌子。听清楚要找哪个，快点敲对的那只！',
+    desc: '老鼠们从洞里钻出来，举着牌子。听清楚要找哪个，快点敲对的那只！',
     fit: '认字、英文高频词、口算答案。和猫抓老鼠主题最搭。',
     start(subj) {
       const st = shell(this, subj, `<div class="wq" id="wq"></div><div class="holes">${Array.from({ length: 9 }, (_, i) => `<div class="hole" data-i="${i}"><div class="mouse"><span class="sign"></span><span class="mface">🐭</span></div></div>`).join('')}</div><div class="whits" id="whits"></div>`);
@@ -484,7 +484,7 @@
   // ================= 9. Boss 对战 =================
   const boss = {
     id: 'boss', icon: '⚔️', name: 'Boss 对战', cat: '挑战', subjects: ['math', 'hanzi', 'en'],
-    desc: '大 Boss 杰瑞有 8 格血。答对一题扔一块奶酪砸它，连对 3 题会暴击！',
+    desc: '大 Boss 吱吱有 8 格血。答对一题扔一块奶酪砸它，连对 3 题会暴击！',
     fit: '放在每一站的 Boss 关，制造“打大怪”的高潮。',
     start(subj) {
       const st = shell(this, subj, `<div class="arena"><div class="hero"><img src="img/lucas.jpg" alt=""><span>Lucas 猫</span></div>
@@ -506,7 +506,7 @@
               $('#combo').innerHTML = combo >= 2 ? `<b>${combo} 连击！</b>${crit ? ' 💥暴击 ×2' : ''}` : '';
               if (crit) combo = 0;
               later(() => $('#foe').classList.remove('hit'), 400);
-              if (hp <= 0) { $('.foe-e').textContent = '😵'; later(() => finish('打败了 Boss 杰瑞！'), 900); } else later(next, 900);
+              if (hp <= 0) { $('.foe-e').textContent = '😵'; later(() => finish('打败了 Boss 吱吱！'), 900); } else later(next, 900);
             }, 450);
           } else { b.classList.add('wrong'); b.disabled = true; fx.bad(); miss(); combo = 0; $('#combo').innerHTML = ''; $('#fsay').textContent = '略略略～打不着！'; }
         });
@@ -793,7 +793,7 @@
     </ol></details>
   <details open><summary>二、新的世界地图</summary>
     <table class="pt"><tr><th>岛</th><th>学什么</th><th>对应教材</th><th>主要玩法（编号见下方）</th></tr>
-      <tr><td>🧀 Jerry 探险岛</td><td>计算：加减乘除、钟表、人民币、规律</td><td>摩比数学“数与运算”（游戏已超前，保留现有 30 关）</td><td>1 赛车 · 3 气球 · 4 Boss · 5 60秒 · 6 喂怪兽(数数)</td></tr>
+      <tr><td>🧀 奶酪探险岛</td><td>计算：加减乘除、钟表、人民币、规律</td><td>摩比数学“数与运算”（游戏已超前，保留现有 30 关）</td><td>1 赛车 · 3 气球 · 4 Boss · 5 60秒 · 6 喂怪兽(数数)</td></tr>
       <tr><td>🧩 <b>新：思维迷宫岛</b></td><td>几何与空间、逻辑与推理</td><td>摩比数学探索 1→6 顺序：分类、方位、对称、七巧板(探索4)、数独、行列；后面接飞跃篇预习</td><td>8 七巧板 · 9 对称 · 10 方位 · 11 分类 · 12 数独 · 13 天平 · 14 编程小车 · 15 排队 · 16 数正方体</td></tr>
       <tr><td>🏮 汉字城堡山</td><td>认字 + 词语 + 句子</td><td>摩比爱识字上册（等你拍目录，按书重排）</td><td>2 打老鼠 · 7 翻牌 · 3 气球 · 1 赛车；新增“易混字”专项（长/短、左/右、春/秋）</td></tr>
       <tr><td>🍭 ABC 糖果岛</td><td>听词、认读、拼读、句子</td><td>RAZ aa–C（C 级第 30 课附近的主题优先）</td><td>1 赛车 · 2 打老鼠(高频词) · 6 喂怪兽(拼单词) · 7 翻牌；第 1–15 关加“快速通道”</td></tr>
@@ -812,7 +812,7 @@
     <ol>
       <li><b>你挑</b>：在下面试玩，告诉我喜欢的玩法编号，以及中文、英文各选哪个声音。</li>
       <li><b>先换声音</b>：影响所有科目，效果最明显。</li>
-      <li><b>Jerry 岛、英文岛换玩法</b>：题目不变，换成你挑的玩法。</li>
+      <li><b>奶酪岛、英文岛换玩法</b>：题目不变，换成你挑的玩法。</li>
       <li><b>新建思维迷宫岛</b>：按摩比探索篇的顺序排关卡。</li>
       <li><b>汉字岛按教材重排</b>，加易混字专项（需要识字上册的目录照片）。</li>
       <li><b>拼音、古诗岛</b>（如果你需要）。</li>

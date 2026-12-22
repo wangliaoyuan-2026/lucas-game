@@ -43,7 +43,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .actor { --s: 18vmin; position: relative; width: var(--s); height: var(--s); }
 .actor .lot { width: 100%; height: 100%; filter: drop-shadow(0 1vmin 0.6vmin rgba(0, 0, 0, .15)); }
 .actor .lot.flip { transform: scaleX(-1); }
-.actor.jerry { --s: 15vmin; }
+.actor.mousey { --s: 15vmin; }
 /* Lucas 的脸 + 猫耳朵 */
 .actor .face { position: absolute; width: 80%; aspect-ratio: 1; left: 10%; top: 14%; }
 .actor .face img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: max(3px, 0.8vmin) solid #fbc02d; box-shadow: 0 0.8vmin 1.2vmin rgba(0, 0, 0, .2); background: #fff; }
@@ -55,7 +55,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .actor.dizzy .lot { transform: scaleX(-1) rotate(-20deg); }
 .actor.sleep { filter: saturate(.7); }
 .pos .actor { animation: trot .32s ease-in-out infinite alternate; }
-.pos .actor.jerry { animation: none; }
+.pos .actor.mousey { animation: none; }
 @keyframes trot { to { transform: translateY(-1.2vmin) rotate(-3deg); } }
 .actor.zoom { animation: zoom .6s !important; }
 .actor.wiggle { animation: wiggle .4s 3 !important; }
@@ -67,7 +67,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .splash h1 { font-size: max(36px, 10vmin); margin: 0; color: #fff; text-shadow: 0 0.8vmin 0 var(--orange-d), 0 0 3vmin rgba(0, 0, 0, .15); line-height: 1.15; }
 .duo { display: flex; gap: 6vmin; align-items: flex-end; }
 .duo .actor { --s: 26vmin; animation: bob 1.4s ease-in-out infinite; }
-.duo .actor.jerry { --s: 22vmin; animation-delay: .4s; }
+.duo .actor.mousey { --s: 22vmin; animation-delay: .4s; }
 @keyframes bob { 50% { transform: translateY(-2vmin); } }
 .go { font-size: max(28px, 7vmin); padding: 3vmin 10vmin; }
 .tip { font-size: max(13px, 2.6vmin); opacity: .7; max-width: 80vw; }
@@ -112,7 +112,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .lane { position: absolute; left: 0; right: 0; top: 62%; bottom: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 6vmin, transparent 6vmin 12vmin); background-size: 12vmin 100%; animation: lane .6s linear infinite; }
 @keyframes lane { to { background-position: -12vmin 0; } }
 .pos { position: absolute; bottom: 14%; transition: left .9s cubic-bezier(.3, 1.4, .6, 1); }
-#jerry { left: 70%; }
+#mousey { left: 70%; }
 
 .cheese { position: absolute; right: 1.5%; bottom: 18%; width: 9vmin; }
 .bubble { position: absolute; bottom: 100%; left: -6vmin; background: #fff; border-radius: 3vmin; padding: 1vmin 2.4vmin; font-size: max(14px, 3.2vmin); white-space: nowrap; opacity: 0; transform: scale(.5); transition: .2s; }
@@ -219,12 +219,12 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .note { font-size: 13px; color: #888; }
 .crop canvas { width: min(80vw, 60vh, 420px); aspect-ratio: 1; border-radius: 16px; touch-action: none; }
 #zoom { width: min(80vw, 420px); margin-top: 12px; }
-.actor.tom.has-face { --s: 21vmin; }
+.actor.kitty.has-face { --s: 21vmin; }
 .actor .face::before, .actor .face::after { content: ""; position: absolute; top: 60%; width: 32%; height: 16%; z-index: 2;
   background: repeating-linear-gradient(transparent 0 28%, rgba(60, 60, 60, .75) 28% 38%); }
 .actor .face::before { left: -22%; transform: rotate(8deg); }
 .actor .face::after { right: -22%; transform: rotate(-8deg); }
-.caught .actor.tom.has-face { --s: 22vmin; }
+.caught .actor.kitty.has-face { --s: 22vmin; }
 
 /* ---------- 汉字 ---------- */
 @font-face { font-family: "WenKai"; src: url("../fonts/kai.woff2") format("woff2"); font-display: swap; }
@@ -271,14 +271,14 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
   .qcard.learn .lc-words, .qcard.learn .lc-sent { align-self: center; }
   .lc-char { font-size: max(90px, 24vmin); }
 }
-.duo .actor.tom.has-face { --s: 30vmin; }
+.duo .actor.kitty.has-face { --s: 30vmin; }
 .modal .box { position: relative; }
 .modal .close { position: absolute; top: 2.4vmin; right: 2.4vmin; width: max(44px, 9vmin); height: max(44px, 9vmin); border-radius: 50%; background: #f1ece4; font-size: max(20px, 4.4vmin); color: #8a7f72; z-index: 2; }
 .modal .rest { margin-top: 2.4vmin; background: none; font-size: max(16px, 3.6vmin); color: #8a7f72; text-decoration: underline; text-underline-offset: 4px; padding: 1.4vmin 3vmin; }
 .modal .row .big { padding: 2.2vmin 4.5vmin; }
 @media (min-aspect-ratio: 1/1) {
   .modal h2 { font-size: max(26px, 6vmin); }
-  .caught .actor, .caught .actor.tom.has-face { --s: 17vmin; }
+  .caught .actor, .caught .actor.kitty.has-face { --s: 17vmin; }
   .cage .actor { --s: 12vmin; }
   .bigstars span { font-size: max(36px, 7.5vmin); }
   .newcar { padding: 1.2vmin 2vmin; }
@@ -495,3 +495,144 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .qvis .money { height: max(96px, 21vmin); }
 .qtext.word { font-size: max(22px, 5.2vmin); white-space: normal; line-height: 1.5; max-width: 34em; }
 .qcard.has-hint .qtext.word { font-size: max(18px, 4vmin); }
+
+/* =================== v2：六座岛的世界地图 =================== */
+.isle { width: min(37vmin, 27vw); }
+.isle[data-id="math"] { left: 18%; top: 28%; }
+.isle[data-id="logic"] { left: 50%; top: 28%; }
+.isle[data-id="hanzi"] { left: 82%; top: 28%; }
+.isle[data-id="english"] { left: 82%; top: 78%; }
+.isle[data-id="poem"] { left: 50%; top: 78%; }
+.isle[data-id="idiom"] { left: 18%; top: 78%; }
+.harbor { left: 34%; top: 52%; }
+.harbor-art { width: max(64px, 13vmin); height: max(46px, 9vmin); }
+.harbor-art .ship { font-size: max(38px, 8vmin); }
+@media (max-aspect-ratio: 1/1) {
+  .isle { width: min(47vw, 34vh); }
+  .isle[data-id="math"] { left: 26%; top: 14%; }
+  .isle[data-id="logic"] { left: 74%; top: 14%; }
+  .isle[data-id="hanzi"] { left: 26%; top: 41%; }
+  .isle[data-id="english"] { left: 74%; top: 41%; }
+  .isle[data-id="poem"] { left: 26%; top: 68%; }
+  .isle[data-id="idiom"] { left: 74%; top: 68%; }
+  .harbor { left: 50%; top: 91%; }
+  .isle-label { padding: .9vmin 2vmin; }
+}
+
+/* =================== v2：新玩法 =================== */
+.road[hidden] { display: none; }
+.m-racer .road, .m-whack .road, .m-spell .road, .m-poem .road { display: none; }
+.m-racer .qcard, .m-whack .qcard { flex: 0 1 auto; max-height: 34%; padding: 1.6vmin 3vmin; gap: 1vmin; }
+.m-racer .qcard .qtext.listen, .m-whack .qcard .qtext.listen, .m-racer .qcard .qtext.emo-big, .m-whack .qcard .qtext.emo-big { font-size: max(44px, 9vmin); }
+.m-racer .choices, .m-whack .choices { flex: 1; min-height: 0; }
+
+/* 赛车 */
+.choices.p-racer { display: block; padding: 0 3vmin 3vmin; }
+.pr-road { position: relative; height: 100%; max-width: 860px; margin: 0 auto; border-radius: 3vmin; overflow: hidden; background: #666b78; display: grid; grid-template-columns: repeat(3, 1fr); }
+.pr-lines { position: absolute; inset: -12vmin 0; pointer-events: none; background: linear-gradient(90deg, transparent 33%, #fff 33% 33.7%, transparent 33.7% 66.3%, #fff 66.3% 67%, transparent 67%); -webkit-mask: repeating-linear-gradient(180deg, #000 0 7vmin, transparent 7vmin 12vmin); mask: repeating-linear-gradient(180deg, #000 0 7vmin, transparent 7vmin 12vmin); animation: prdown .7s linear infinite; }
+@keyframes prdown { to { transform: translateY(12vmin); } }
+.pr-lane { position: relative; background: none; padding: 2vmin 1.6vmin; display: flex; flex-direction: column; justify-content: flex-start; }
+.pr-lane:active { background: rgba(255, 255, 255, .12); }
+.pr-gate { background: #fff; border: max(4px, .9vmin) solid #ffca28; border-radius: 2.4vmin; min-height: max(64px, 15vmin); display: grid; place-items: center; box-shadow: 0 1vmin 0 rgba(0, 0, 0, .25); font-size: max(28px, 7.4vmin); font-weight: 800; }
+.pr-lane.right .pr-gate { background: #c8f7d4; border-color: var(--green); }
+.pr-lane.wrong .pr-gate { background: #ffd9d6; border-color: var(--red); }
+.p-racer.enw .pr-gate b { font-family: var(--en); font-size: max(20px, 5vmin); }
+.p-racer.emo .pr-gate b { font-size: max(38px, 9vmin); }
+.pr-car { position: absolute; bottom: 4%; left: 50%; width: max(60px, 14vmin); margin-left: calc(max(60px, 14vmin) / -2); transition: left .25s ease-out, bottom .4s cubic-bezier(.5, 0, .9, .6); text-align: center; pointer-events: none; line-height: 1; }
+.pr-car img { display: block; width: 46%; margin: 0 auto -4%; border-radius: 50%; border: max(2px, .5vmin) solid #fbc02d; position: relative; z-index: 1; }
+.pr-car i { font-style: normal; font-size: max(28px, 6vmin); display: block; }
+.pr-car span { display: inline-block; font-size: max(50px, 11.5vmin); transform: rotate(90deg); }
+.pr-car.dash { bottom: 52%; }
+
+/* 打老鼠 */
+.choices.p-whack { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 2vmin; padding: 0 4vmin 3vmin; max-width: 900px; width: 100%; margin: 0 auto; }
+.pw-hole { position: relative; overflow: hidden; border-radius: 4vmin; background: radial-gradient(ellipse 42% 20% at 50% 88%, #4e342e 98%, transparent), linear-gradient(#a5d97c, #7cbf55); padding: 0; }
+.pw-m { position: absolute; left: 50%; bottom: 6%; transform: translate(-50%, 175%); transition: transform .22s cubic-bezier(.3, 1.3, .6, 1); display: flex; flex-direction: column; align-items: center; }
+.pw-hole.up .pw-m { transform: translate(-50%, 0); }
+.pw-m i { font-style: normal; font-size: max(40px, 10vmin); line-height: 1; }
+.pw-sign { background: #fffbe9; border: max(3px, .6vmin) solid #8d6e63; border-radius: 1.6vmin; min-width: max(54px, 13vmin); padding: .2vmin 1.6vmin; text-align: center; color: #3e2723; margin-bottom: -.6vmin; font-size: max(20px, 5vmin); line-height: 1.2; }
+.p-whack.hz .pw-sign b { font-family: var(--kai); font-weight: 400; font-size: max(36px, 9vmin); }
+.p-whack.enw .pw-sign b { font-family: var(--en); font-size: max(22px, 5.4vmin); }
+.pw-hole.right { background-color: #c8f7d4; outline: max(4px, .9vmin) solid var(--green); }
+.pw-hole.wrong { outline: max(4px, .9vmin) solid var(--red); }
+.pw-hole.hit .pw-m { animation: pwhit .35s; }
+@keyframes pwhit { 40% { transform: translate(-50%, 0) scale(1.15, .8); } }
+
+/* 喂怪兽 */
+.choices.p-spell { display: flex; align-items: center; justify-content: center; gap: 4vmin; flex-wrap: wrap; }
+.ps-mon { font-size: max(64px, 15vmin); line-height: 1; }
+.ps-mon.chew { animation: pschew .35s; }
+.ps-mon.right { background: none; box-shadow: none; animation: bob .5s 2; }
+@keyframes pschew { 30% { transform: scale(1.2, .8); } 65% { transform: scale(.9, 1.12); } }
+.ps-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vmin; max-width: 86vw; }
+.ps-t { width: max(58px, 13vmin); min-height: max(58px, 13vmin); }
+.ps-t b { font-family: var(--en); font-size: max(32px, 8vmin); color: #1e88e5; }
+.ps-t.eaten { visibility: hidden; }
+.ps-l { display: inline-block; min-width: .8em; text-align: center; color: #cbb; }
+.ps-l.on { color: var(--orange); }
+.qcard.spell .pic { font-size: max(48px, 11vmin); line-height: 1; }
+
+/* Boss 战 */
+.arena { position: relative; flex: none; height: 27vmin; min-height: 110px; margin: 0 2vmin; border-radius: 3vmin; background: linear-gradient(#ffe3c2, #ffd3a0 62%, #cf9348 62%); }
+.ar-hero { position: absolute; left: 6%; bottom: 14%; }
+.ar-foe { position: absolute; right: 8%; bottom: 8%; display: flex; flex-direction: column; align-items: center; }
+.ar-foe > i { font-style: normal; font-size: max(62px, 17vmin); line-height: 1; }
+.ar-foe .bubble { left: auto; right: 100%; bottom: 40%; }
+.ar-foe.hit { animation: shake .4s; }
+.ar-hp { display: flex; gap: .5vmin; margin-bottom: .8vmin; }
+.ar-hp i { width: max(9px, 2.4vmin); height: max(9px, 2.2vmin); border-radius: .5vmin; background: rgba(0, 0, 0, .15); }
+.ar-hp i.on { background: linear-gradient(#ff6b6b, #c62828); }
+.ar-shot { position: absolute; left: 20%; bottom: 40%; font-size: max(26px, 6.4vmin); opacity: 0; }
+.ar-shot.fly { animation: arfly .45s ease-in; }
+@keyframes arfly { from { opacity: 1; left: 20%; } 50% { bottom: 66%; } to { opacity: 1; left: 80%; transform: rotate(400deg); } }
+.ar-combo { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-weight: 800; font-size: max(18px, 4.8vmin); color: #c62828; white-space: nowrap; }
+
+/* 古诗 */
+.qcard.poem { background: #fffaf0; gap: 1.6vmin; }
+.po-t { font-size: max(20px, 4.8vmin); font-weight: 800; color: #5d4037; }
+.po-t small { font-weight: 400; font-size: .65em; color: #8a7f72; }
+.po-b { display: flex; align-items: center; gap: 6vmin; }
+.po-e { font-size: max(56px, 18vmin); line-height: 1; }
+.po-l { display: block; background: none; font-family: var(--kai); font-size: max(28px, 7.6vmin); line-height: 1.35; letter-spacing: .12em; padding: 0 2vmin; border-radius: 2vmin; }
+.po-l.on { background: #ffe9a8; color: #c62828; }
+.po-m { margin: 0; font-size: max(15px, 3.4vmin); color: #8a7f72; text-align: center; }
+.choices.one:has(#poGo) { grid-template-columns: 1fr 1.4fr; padding: 0 6vmin 4vmin; }
+.choices.one:has(#poGo) .big { font-size: max(18px, 4.6vmin); padding: 2.6vmin 2vmin; }
+.choices.n3:not(.emo):not(.enw):not(.txt) .choice b.ln { font-family: var(--kai); font-weight: 400; font-size: max(24px, 5.4vmin); }
+.qcard.line .pic, .poem-q .pic { font-size: max(36px, 8vmin); }
+.slots.zh { flex-direction: column; align-items: center; gap: .6vmin; }
+.slots.zh .slot { font-family: var(--kai); font-weight: 400; min-width: 44vmin; height: max(34px, 7vmin); font-size: max(22px, 5.4vmin); }
+.choices.tiles.zh .tile { font-family: var(--kai); font-weight: 400; font-size: max(22px, 5.2vmin); min-height: max(50px, 10vmin); }
+
+/* 思维迷宫岛 */
+.lg-box { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1vmin; padding: 0 3vmin 2vmin; }
+.pl-t { margin: 0; font-size: max(18px, 4.4vmin); font-weight: 800; }
+.pl-t small { font-weight: 400; color: #8a7f72; }
+.pt-svg { flex: 1; min-height: 0; width: 100%; touch-action: none; }
+.pt-hole { fill: #fff; stroke: #b0a79b; stroke-width: .07; stroke-dasharray: .25 .16; }
+.pt-hole.out { fill: #cfc6ba; stroke: #cfc6ba; stroke-dasharray: none; stroke-width: .05; }
+.pt-piece { stroke: #fff; stroke-width: .1; stroke-linejoin: round; cursor: grab; }
+.pt-piece.placed { cursor: default; }
+.pc-wrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 5vmin; }
+.pc-grid { --z: min(70vh, 54vw); position: relative; width: var(--z); height: var(--z); display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); background: #b5dfa0; border-radius: 2vmin; overflow: hidden; }
+.pc-grid span { border: 1px solid rgba(255, 255, 255, .75); display: grid; place-items: center; font-size: calc(var(--z) / 9); min-width: 0; min-height: 0; line-height: 1; }
+.pc-car { position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--n)); display: grid; place-items: center; font-style: normal; font-size: calc(var(--z) / 9); transition: left .35s, top .35s; }
+.pc-car.crash { animation: shake .4s 2; }
+.pc-side { display: flex; flex-direction: column; align-items: center; gap: 2vmin; width: min(38vw, 340px); }
+.pc-prog { background: #fff; border-radius: 2.4vmin; padding: 1.2vmin; min-height: max(54px, 13vmin); width: 100%; display: flex; flex-wrap: wrap; gap: .6vmin; align-content: flex-start; font-size: max(17px, 4vmin); }
+.pc-prog small { color: #8a7f72; font-size: max(13px, 2.8vmin); }
+.pc-prog b { line-height: 1.2; border-radius: .8vmin; } .pc-prog b.on { background: #ffe082; }
+.pc-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vmin; }
+.pc-k { background: #fff; width: max(50px, 11vmin); height: max(50px, 11vmin); border-radius: 2.2vmin; font-size: max(26px, 6vmin); box-shadow: 0 .7vmin 0 rgba(0, 0, 0, .12); line-height: 1; }
+.kU { grid-area: 1 / 2; } .kL { grid-area: 2 / 1; } .kD { grid-area: 2 / 2; } .kR { grid-area: 2 / 3; } .pc-k.del { grid-area: 1 / 3; color: #c62828; }
+.pc-go { font-size: max(18px, 4.4vmin); padding: 2vmin 5vmin; }
+@media (max-aspect-ratio: 1/1) {
+  .pc-wrap { flex-direction: column; gap: 2vmin; }
+  .pc-grid { --z: min(88vw, 46vh); }
+  .pc-side { width: 92vw; }
+  .po-b { gap: 3vmin; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .choices.p-whack { grid-template: repeat(3, 1fr) / 1fr 1fr; }
+  .pw-hole { background: radial-gradient(ellipse 40% 16% at 50% 90%, #4e342e 98%, transparent), linear-gradient(#a5d97c, #7cbf55); }
+}

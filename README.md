@@ -11,7 +11,7 @@
 - `js/math.js` 数学出题器（各题型和提示）
 - `js/app.js` 游戏主程序（地图、闯关、车库、家长设置、每日时长）
 - `js/characters.js` 角色形象和车库车辆
-- `voice/` 妈妈录的语音（A 答对夸奖、B 答错鼓励、C 欢迎/通关/新车/没油/未解锁、D 老鼠嘲笑），在 `js/app.js` 的 `VOICE` 里对应
+- `voice/` 妈妈录的语音（A 答对夸奖、B 答错鼓励、C 新车/未解锁、D 老鼠嘲笑），在 `js/app.js` 的 `VOICE` 里对应
 - `sw.js` 离线缓存——**每次更新内容都要改 VERSION**，设备联网打开后会自动换新版
 
 ## 多设备同步
@@ -25,3 +25,11 @@
 - 奶酪图片：[Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji)，MIT License，Copyright (c) Microsoft Corporation
 - 楷体字体：[霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)，SIL Open Font License 1.1（已按游戏用到的字做子集）
 - 动画播放：[lottie-web](https://github.com/airbnb/lottie-web)，MIT License
+
+## v2：新玩法和新声音
+- `js/play.js` 新玩法：赛车换道、打老鼠、喂怪兽（拼单词）、七巧板、编程小车；Boss 战场面和“哪道题用哪种玩法”（`pickMode`）在 `js/app.js`
+- `content/logic.js` 思维迷宫岛的关卡（七巧板图形名、小车路线图）
+- `content/poems.js` / `js/poem.js` 古诗花园
+- `js/voice.js` 题目朗读：播放提前生成的童声（`voice/pack-*.bin` + `voice/index.json`），缺哪一句就用系统朗读
+- **改了题目、字、诗之后**：先运行 `.venv/bin/python tools/gen_voice.py` 补声音；加了新汉字再运行 `tools/gen_font.sh` 补楷体；最后改 `sw.js` 的 VERSION
+- 声音是用 edge-tts 生成的微软神经网络语音（中文云夏、英文 Ana），走的是非官方接口，只供家庭自用

@@ -35,6 +35,21 @@ window.POSTCARDS = `
 🦏|犀牛|非洲大草原|#eceff1
 🐊|鳄鱼|河边|#e8f5e9
 🦖|霸王龙|很久很久以前|#f3e5f5
+🦢|天鹅|安静的湖面|#e8eaf6
+🦌|小鹿|山林里|#efebe9
+🦋|蝴蝶|花丛中|#e3f2fd
+🐝|蜜蜂|花园里|#fffde7
+🐸|青蛙|荷叶上|#e8f5e9
+🦚|孔雀|西双版纳|#e0f2f1
+🦆|鸭子|池塘里|#e1f5fe
+🐑|绵羊|大草原|#f1f8e9
+🦇|蝙蝠|山洞里|#ede7f6
+🦭|海豹|冰面上|#e3f2fd
+🦕|长颈龙|很久很久以前|#e8f5e9
+🐇|兔子|草地上|#fce4ec
+🐌|蜗牛|雨后的叶子上|#fff8e1
+🦑|鱿鱼|深海里|#fce4ec
+🐎|骏马|内蒙古草原|#fff3e0
 `.trim().split('\n').map((l, i) => { const [e, name, home, bg] = l.split('|'); return { id: 'pc' + i, e, name, home, bg }; });
 
 // 冰箱贴：图片|地方|名字|国旗|颜色

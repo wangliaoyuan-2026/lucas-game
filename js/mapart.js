@@ -2,7 +2,7 @@
 (function () {
   // 每座岛的主题：名字、颜色、装饰
   const ISLANDS = [
-    { id: 'math', name: 'Jerry 探险岛', sub: '数学 · 猫抓老鼠', open: true,
+    { id: 'math', name: '奶酪探险岛', sub: '数学 · 猫抓老鼠', open: true,
       sand: '#f7dc9a', grass: '#8fd16a', grassD: '#6cb84a', deco: ['🌴', '🧀', '🌴', '🍄'],
       castle: { wall: '#ffe0a3', wallD: '#f5c26b', roof: '#ff7043', roofD: '#e64a19', flag: '#e53935' },
       ground: ['#bfe9a1', '#a8de86'], road: '#f1cf8b', end: '🧀' },
@@ -10,6 +10,14 @@
       sand: '#f6dcb4', grass: '#a5d6a7', grassD: '#81c784', deco: ['🎋', '🏮', '🌸', '🎋'],
       castle: { wall: '#fde7f0', wallD: '#f6c3d8', roof: '#8e24aa', roofD: '#6a1b9a', flag: '#ffca28' },
       ground: ['#e3f3d6', '#cfeac0'], road: '#ead2b0', end: '📜' },
+    { id: 'logic', name: '思维迷宫岛', sub: '拼图 · 编程', open: true,
+      sand: '#e6dcc3', grass: '#9fd8d2', grassD: '#6fbdb5', deco: ['🧩', '🚙', '🧩', '🌵'],
+      castle: { wall: '#e3f6f5', wallD: '#b9e2df', roof: '#00897b', roofD: '#00695c', flag: '#ffb300' },
+      ground: ['#d9f1ee', '#c3e6e1'], road: '#efe1bd', end: '🏆' },
+    { id: 'poem', name: '古诗花园', sub: '古诗', open: true,
+      sand: '#f3e2bf', grass: '#c5dfa0', grassD: '#a3c878', deco: ['🌸', '🦢', '🌾', '🪷'],
+      castle: { wall: '#fdf3dc', wallD: '#ead9b0', roof: '#5d7f3a', roofD: '#446026', flag: '#d84315' },
+      ground: ['#f1f5dc', '#e4edc6'], road: '#ead9b0', end: '📜' },
     { id: 'idiom', name: '成语魔法森林', sub: '成语 · 即将开放', open: false,
       sand: '#e9d6a8', grass: '#5fae6a', grassD: '#428a4e', deco: ['🌲', '🦉', '🍄', '🌲'],
       castle: { wall: '#e0d6cf', wallD: '#c4b5aa', roof: '#2e7d32', roofD: '#1b5e20', flag: '#fdd835' } },
