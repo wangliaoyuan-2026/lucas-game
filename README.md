@@ -30,5 +30,5 @@
 - `js/play.js` 新玩法：赛车换道、打老鼠、喂怪兽（拼单词）、七巧板、编程小车；Boss 战场面和“哪道题用哪种玩法”（`pickMode`）在 `js/app.js`
 - `content/logic.js` 思维迷宫岛的关卡（七巧板图形名、小车路线图）
 - `js/voice.js` 题目朗读：播放提前生成的童声（`voice/pack-*.bin` + `voice/index.json`），缺哪一句就用系统朗读
-- **改了题目、字、诗之后**：先运行 `.venv/bin/python tools/gen_voice.py` 补声音；加了新汉字再运行 `tools/gen_font.sh` 补楷体；最后改 `sw.js` 的 VERSION
+- **改了题目、字、诗之后**：先运行 `.venv/bin/python tools/gen_voice.py` 补声音；加了新汉字再运行 `tools/gen_font.sh` 补楷体；最后运行 `python3 tools/release.py 版本号`（改版本号并写入文件指纹，**每次发布前必须运行**）
 - 声音是用 edge-tts 生成的微软神经网络语音（中文云夏、英文 Ana），走的是非官方接口，只供家庭自用

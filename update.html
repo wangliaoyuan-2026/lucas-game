@@ -22,8 +22,14 @@ async function go() {
     const src = await (await get('sw.js?t=' + Date.now())).text(), ver = src.match(/lucas-v[\d.]+/)[0];
     const files = [...src.match(/const FILES = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
     $('info').textContent = `原来的版本：${old.join('、') || '无'} → 最新：${ver}`;
+    const H = JSON.parse(src.match(/const HASH = (\{.*?\});/)[1]), sha = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
     const c = await caches.open(ver), todo = files.slice(); let done = 0; $('bar').max = files.length;
-    const worker = async () => { while (todo.length) { const f = todo.shift(); if (!(await c.match(f))) await c.put(f, await get(f)); $('bar').value = ++done; say(`正在下载新版 ${done} / ${files.length}`); } };
+    const worker = async () => { while (todo.length) { const f = todo.shift(); const want = H[f === './' ? 'index.html' : f], hit = await c.match(f);
+      if (!hit || await sha(await hit.arrayBuffer()) !== want) for (let n = 1; ; n++) {
+        const r = await get(`${f}?h=${want}-${n}`);   // 核对指纹，防止新旧文件混装
+        if (await sha(await r.clone().arrayBuffer()) === want) { await c.put(f, r); break; }
+        if (n >= 6) throw new Error(f + '：服务器还没更新完，过几分钟再试'); await wait(3000);
+      }  $('bar').value = ++done; say(`正在下载新版 ${done} / ${files.length}`); } };
     const bad = (await Promise.allSettled([worker(), worker(), worker(), worker()])).find((x) => x.status === 'rejected'); if (bad) throw bad.reason;
     say('下载好了，正在切换到新版…');
     if (navigator.serviceWorker) {

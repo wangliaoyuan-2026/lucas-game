@@ -1,5 +1,5 @@
 // 离线缓存：每次更新内容时把 VERSION 改一下，设备联网打开后会自动换成新版
-const VERSION = 'lucas-v2.1.0';
+const VERSION = 'lucas-v2.1.1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'content/math-levels.js', 'content/hanzi.js', 'js/hanzi.js', 'content/english.js', 'js/english.js', 'content/rewards.js', 'fonts/kai.woff2', 'js/characters.js', 'js/mapart.js', 'js/math.js', 'content/logic.js', 'js/play.js', 'js/voice.js', 'voice/index.json', 'js/sync.js', 'js/app.js',
@@ -7,22 +7,27 @@ const FILES = [
   'img/cheese.png', 'img/lucas.jpg',
   'voice/A01.m4a', 'voice/A02.m4a', 'voice/A03.m4a', 'voice/A04.m4a', 'voice/A05.m4a', 'voice/A06.m4a', 'voice/A07.m4a', 'voice/A08.m4a', 'voice/A09.m4a', 'voice/A10.m4a', 'voice/B01.m4a', 'voice/B02.m4a', 'voice/B03.m4a', 'voice/C03.m4a', 'voice/C05.m4a', 'voice/C06.m4a', 'voice/D01.m4a', 'voice/D03.m4a', 'voice/D04.m4a', 'js/lottie_light.min.js', 'js/anims.js',
 ];
+// 文件指纹，由 tools/release.py 自动填写，不要手改
+const HASH = {"index.html": "1cd5651b75b8f79d", "manifest.webmanifest": "efd24ed42eb59919", "css/style.css": "162a6d36d3643877", "content/math-levels.js": "69cbbce5b8532f57", "content/hanzi.js": "fe4683cb670ac1a6", "js/hanzi.js": "dc06569e49a8f64e", "content/english.js": "fcabbcd4df7bfb37", "js/english.js": "1a8e265c69f1dc55", "content/rewards.js": "a54e8a096bd41602", "fonts/kai.woff2": "f251f67dacdf0c9c", "js/characters.js": "06417c2e08e0371f", "js/mapart.js": "fa973f23ba68ca89", "js/math.js": "d0c54c6cba755706", "content/logic.js": "5279ef78205ae568", "js/play.js": "85a2bff0495bb4ac", "js/voice.js": "fc97031690f34bb5", "voice/index.json": "a610ba83462d02ea", "js/sync.js": "89a06b3eb35d81bb", "js/app.js": "a08159db88f3ccca", "icons/icon-192.png": "c0f1a15a9cd374a1", "icons/icon-512.png": "fe199a70be3f2dae", "icons/apple-touch-icon.png": "1b02f4da8b5d6e65", "img/cheese.png": "66966a3b1f27f802", "img/lucas.jpg": "ea52277ea7214d05", "voice/A01.m4a": "291e9149a3cd1385", "voice/A02.m4a": "7020825469dc19af", "voice/A03.m4a": "72b2c3fff6808dc0", "voice/A04.m4a": "b7c46158be0a6369", "voice/A05.m4a": "96903f80452b53c4", "voice/A06.m4a": "ab9b403a4af834a0", "voice/A07.m4a": "d1033e993b797aee", "voice/A08.m4a": "b00de48bfe68f913", "voice/A09.m4a": "c14dce8161f63087", "voice/A10.m4a": "39d8fb69709efff3", "voice/B01.m4a": "93518606a184a390", "voice/B02.m4a": "7d0eeddc024e996c", "voice/B03.m4a": "c2c3fbfb83b731c8", "voice/C03.m4a": "a14e210c667e90cc", "voice/C05.m4a": "b0ebd3a446233072", "voice/C06.m4a": "46485c252da61bea", "voice/D01.m4a": "0cf72519bcd148be", "voice/D03.m4a": "d1df2eddda49b8e6", "voice/D04.m4a": "63df45c9cefbbb34", "js/lottie_light.min.js": "23cd2c01be3d4da8", "js/anims.js": "b0648199349fde5f"};
 self.addEventListener('install', (e) => {
   e.waitUntil(download().then(() => self.skipWaiting()));
 });
 // 网络不稳时也能更新：每次同时下 4 个，单个失败自动重试；这次没下完，下次接着下，已经下好的不重下
+// 每个文件都核对指纹：刚发布时服务器会新旧文件混着发，混着装会白屏，所以对不上就重下，绝不装进去
 async function download() {
   const c = await caches.open(VERSION), todo = FILES.slice();
   const one = async (f) => {
     if (await c.match(f)) return;
+    const want = HASH[f === './' ? 'index.html' : f];
     for (let n = 1; ; n++) {
       const ab = new AbortController(), t = setTimeout(() => ab.abort(), 30000);
       try {
-        // cache: 'reload'：跳过浏览器缓存，保证存进去的都是最新文件
-        const res = await fetch(new Request(f, { cache: 'reload' }), { signal: ab.signal });
+        const res = await fetch(new Request(`${f}?h=${want}${n > 1 ? '-' + n : ''}`, { cache: 'reload' }), { signal: ab.signal });
         if (!res.ok) throw new Error(f + ' ' + res.status);
-        await c.put(f, res); return;
-      } catch (err) { if (n >= 5) throw err; await new Promise((r) => setTimeout(r, 800 * n)); } finally { clearTimeout(t); }
+        const buf = await res.arrayBuffer();
+        if (await sha(buf) !== want) throw new Error(f + ' 不是最新文件');
+        await c.put(f, new Response(buf, { headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream' } })); return;
+      } catch (err) { if (n >= 6) throw err; await new Promise((r) => setTimeout(r, 1500 * n)); } finally { clearTimeout(t); }
     }
   };
   const worker = async () => { while (todo.length) await one(todo.shift()); };
@@ -30,8 +35,15 @@ async function download() {
   const bad = (await Promise.allSettled([worker(), worker(), worker(), worker()])).find((x) => x.status === 'rejected');
   if (bad) throw bad.reason;
 }
+async function sha(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'lucas-voice').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== VERSION && k !== 'lucas-voice').map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // v2.1.0 可能装成混合版而白屏，页面自己刷新不了，这里帮它刷新
+    if (keys.includes('lucas-v2.1.0')) for (const w of await self.clients.matchAll({ type: 'window' })) { if (!w.url.includes('update.html')) try { w.navigate(w.url).catch(() => { }); } catch (x) { } }
+  })());
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;

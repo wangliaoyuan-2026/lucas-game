@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.1.0';
+  const VERSION = 'v2.1.1';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -1018,6 +1018,8 @@
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 
   showSplash();
+  window.LucasReady = true;
+  if (window.Voice) Voice.load();   // 一打开就开始下载童声，不用等点“开始”
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && location.hostname !== 'localhost') {
     // 有新版本时：新版接管后自动刷新一次（正在闯关时等这一关结束后再刷新），不用再关掉重开

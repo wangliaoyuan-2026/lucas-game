@@ -32,5 +32,9 @@
 <script src="js/voice.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/app.js"></script>
+<script>
+// 保险：游戏没启动起来时，不要白屏，给一个修复按钮
+setTimeout(function () { if (!window.LucasReady) document.body.innerHTML = '<div style="padding:18vh 24px;text-align:center;font:20px/1.8 sans-serif"><p>游戏没有装完整，点一下修复。进度和奖励不会丢。</p><a href="update.html" style="display:inline-block;background:#ff8f3c;color:#fff;font-weight:700;padding:14px 32px;border-radius:99px;text-decoration:none">🔧 修复游戏</a></div>'; }, 1500);
+</script>
 </body>
 </html>
