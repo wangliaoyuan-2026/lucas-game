@@ -295,7 +295,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
   background-image: radial-gradient(ellipse 22px 8px at 50% 100%, transparent 70%, #fff 72%, #fff 85%, transparent 87%);
   background-size: 90px 60px; animation: waves 7s linear infinite; }
 @keyframes waves { to { background-position: 90px 60px; } }
-.cloud { position: absolute; font-size: max(40px, 10vmin); opacity: .85; pointer-events: none; animation: drift 38s linear infinite; z-index: 2; }
+.cloud { position: absolute; font-size: max(40px, 10vmin); opacity: .85; pointer-events: none; animation: drift 38s linear infinite; z-index: 0; }
 .cloud.c1 { top: 4%; animation-duration: 46s; }
 .cloud.c2 { top: 46%; animation-duration: 60s; animation-delay: -25s; font-size: max(30px, 7vmin); }
 .cloud.c3 { top: 80%; animation-duration: 52s; animation-delay: -40s; }
@@ -600,7 +600,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .choices.one:has(#poGo) .big { font-size: max(18px, 4.6vmin); padding: 2.6vmin 2vmin; }
 .choices.n3:not(.emo):not(.enw):not(.txt) .choice b.ln { font-family: var(--kai); font-weight: 400; font-size: max(24px, 5.4vmin); }
 .qcard.line .pic, .poem-q .pic { font-size: max(36px, 8vmin); }
-.slots.zh { flex-direction: column; align-items: center; gap: .6vmin; }
+.slots.zh { flex-direction: column; flex-wrap: nowrap; flex-shrink: 0; align-items: center; gap: .6vmin; }
 .slots.zh .slot { font-family: var(--kai); font-weight: 400; min-width: 44vmin; height: max(34px, 7vmin); font-size: max(22px, 5.4vmin); }
 .choices.tiles.zh .tile { font-family: var(--kai); font-weight: 400; font-size: max(22px, 5.2vmin); min-height: max(50px, 10vmin); }
 
@@ -636,3 +636,4 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
   .choices.p-whack { grid-template: repeat(3, 1fr) / 1fr 1fr; }
   .pw-hole { background: radial-gradient(ellipse 40% 16% at 50% 90%, #4e342e 98%, transparent), linear-gradient(#a5d97c, #7cbf55); }
 }
+@media (min-aspect-ratio: 1/1) { .m-poem .qcard:not(.poem) .pic { display: none; } }
