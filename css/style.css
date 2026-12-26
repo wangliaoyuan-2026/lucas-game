@@ -621,7 +621,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .dn-ch { border-radius: 2.6vmin; background: #e9dcc0; color: #a08c68; display: grid; place-content: center; justify-items: center; gap: .4vmin; }
 .dn-ch i { font-style: normal; font-size: max(38px, 10vmin); line-height: 1.15; filter: grayscale(1); opacity: .5; } .dn-ch b { font-size: max(19px, 4.2vmin); } .dn-ch small { font-size: max(13px, 2.4vmin); }
 .dn-ch.on { background: linear-gradient(#ffcf6b, #ff9e45); color: #5a2f05; box-shadow: 0 1vmin 0 #d87a24; animation: bob 2.4s ease-in-out infinite; } .dn-ch.on i { filter: none; opacity: 1; }
-.dn-wait { align-items: center; justify-content: center; text-align: center; font-size: max(20px, 4vmin); padding: 6vmin; } .dn-wait i { font-style: normal; font-size: 18vmin; animation: wiggle 1s infinite; }
+.dn-wait { flex: 1; display: flex; flex-direction: column; gap: 2vmin; align-items: center; justify-content: center; text-align: center; font-size: max(20px, 4vmin); padding: 6vmin; } .dn-wait p { margin: 0; } .dn-wait small { min-height: 1.5em; font-size: max(15px, 2.4vmin); opacity: .75; } .dn-load { width: min(60vw, 420px); height: 16px; border-radius: 9px; background: #fff; overflow: hidden; } .dn-load b { display: block; height: 100%; width: 0; border-radius: 9px; background: #7cb342; transition: width .25s; } .dn-wait i { font-style: normal; font-size: 18vmin; animation: wiggle 1s infinite; }
 /* 立体书页 */
 .dn-page .bar { position: absolute; left: 0; right: 0; top: 0; }
 .dn-view { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; perspective: 1400px; perspective-origin: 50% 30%; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .dn-view::-webkit-scrollbar { display: none; }

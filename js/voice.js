@@ -27,7 +27,7 @@
 
   // ---------- 下载（单独的缓存，不会因为游戏更新而重新下载） ----------
   // 分成很多小包：下好一包就能用一包；断网自动重试，下次打开接着下
-  let index = null, loading = null, failing = false; const packs = {}, decoded = new Map(), urgent = new Set(), flight = {}; let first = '', gaveUp = 0;
+  let index = null, loading = null, failing = false; const packs = {}, decoded = new Map(), urgent = new Set(), flight = {}; let first = '', gaveUp = 0, held = false;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function grab(url, ms) {
     const ab = new AbortController(), t = setTimeout(() => ab.abort(), ms);
@@ -50,7 +50,7 @@
       const worker = async () => {
         let bad = 0;
         while (todo.length) {
-          let i = todo.findIndex((p) => urgent.has(p.name)); if (i < 0 && first) i = todo.findIndex((p) => p.name.startsWith(first));   // 正要读的先下，然后是正在玩的那一类
+          let i = todo.findIndex((p) => urgent.has(p.name)); if (i < 0) { if (held) { await sleep(400); continue; } i = todo.findIndex((p) => first && p.name.startsWith(first)); }   // 正要读的先下，然后是正在玩的那一类
           const p = todo.splice(Math.max(0, i), 1)[0];
           try { await take(p); bad = 0; failing = false; } catch (e) { todo.push(p); failing = true; await sleep(Math.min(20000, 1500 * ++bad)); }
         }
@@ -106,5 +106,5 @@
     return null;
   }
   const prefer = (group) => { first = group ? `pack-${group}-` : ''; };
-  window.Voice = { load, wait, prefer, speak, stop, chunks, get failing() { return failing; }, get progress() { return index ? Object.keys(packs).length / index.packs.length : 0; }, get ready() { return !!index && Object.keys(packs).length === index.packs.length; }, has: (text, lang) => !!index && chunks(text, lang).every(entry) };
+  window.Voice = { hold: (x) => { held = x; }, load, wait, prefer, speak, stop, chunks, get failing() { return failing; }, get progress() { return index ? Object.keys(packs).length / index.packs.length : 0; }, get ready() { return !!index && Object.keys(packs).length === index.packs.length; }, has: (text, lang) => !!index && chunks(text, lang).every(entry) };
 })();

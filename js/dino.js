@@ -61,24 +61,55 @@
     ...Object.values(FOOD).map((f) => f[1] + '。'), ...Object.values(GSAY), ...STORY.map((x) => x[2]), ...LAND.map((x) => x.name + '。')].filter(Boolean);
 
   // ---------- 图片和视频：单独存放，不会因为游戏更新而重新下载 ----------
-  const CACHE = 'lucas-dino', urls = {}, going = {};
-  function media(name) {
+  const CACHE = 'lucas-dino', urls = {}, going = {}, got = {}, quiet = {};   // got：每个文件已经下了多少字节；quiet：后台正在下的文件
+  const nap = (ms) => new Promise((r) => setTimeout(r, ms)), soon = (p, ms) => Promise.race([p, nap(ms).then(() => { throw new Error('slow'); })]);
+  let front = 0, like = new Set();   // front：有人在等着看；like：正在看的那本书的图片
+  // 下载一个文件；15 秒一点都没有收到就算断了，马上重来
+  async function grab(name, url, size, ab, again) {
+    let t; const kick = () => { clearTimeout(t); t = setTimeout(() => ab.abort(), 15000); }; kick(); got[name] = 0;
+    try {
+      const r = await fetch(url, { signal: ab.signal, cache: again ? 'reload' : 'default' }); if (!r.ok) throw new Error(r.status);
+      if (!r.body || !r.body.getReader) { const b = await r.arrayBuffer(); if (b.byteLength !== size) throw new Error('size'); return b; }
+      const rd = r.body.getReader(), out = new Uint8Array(size); let n = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; if (n + value.length > size) { ab.abort(); throw new Error('size'); } out.set(value, n); got[name] = n += value.length; kick(); }
+      if (n !== size) throw new Error('size'); return out.buffer;
+    } finally { clearTimeout(t); }
+  }
+  function media(name, n = 0, back = false) {
     if (urls[name]) return Promise.resolve(urls[name]);
+    if (!back) delete quiet[name];
     if (going[name]) return going[name];
+    const ab = new AbortController(); if (back) quiet[name] = ab;
     return going[name] = (async () => {
       const [v, size] = DINO_MEDIA[name], url = `img/dino/${name}?v=${v}`; let c = null, b = null;
-      try { c = await caches.open(CACHE); const hit = await c.match(url); if (hit) { b = await hit.arrayBuffer(); if (b.byteLength !== size) b = null; } } catch (e) { }
+      // iPad 的存储偶尔会卡住没反应：最多等 4 秒，等不到就直接从网上下
+      try { c = await soon(caches.open(CACHE), 4000); const hit = await soon(c.match(url), 4000); if (hit) { b = await soon(hit.arrayBuffer(), 4000); if (b.byteLength !== size) b = null; } } catch (e) { }
       if (!b) {
-        const ab = new AbortController(), t = setTimeout(() => ab.abort(), 60000);
-        try { const r = await fetch(url, { signal: ab.signal }); if (!r.ok) throw new Error(r.status); b = await r.arrayBuffer(); } finally { clearTimeout(t); }
-        if (b.byteLength !== size) throw new Error('size');
-        try { if (c) { for (const k of await c.keys()) if (new URL(k.url).pathname.endsWith('/' + name)) await c.delete(k); await c.put(url, new Response(b.slice(0))); } } catch (e) { }
+        b = await grab(name, n ? `${url}-${n}` : url, size, ab, n > 0);
+        if (c) keep(c, name, url, b.slice(0));   // 存起来不用等
       }
+      got[name] = size;
       return urls[name] = URL.createObjectURL(new Blob([b], { type: name.endsWith('.mp4') ? 'video/mp4' : 'image/webp' }));
-    })().finally(() => { delete going[name]; });
+    })().finally(() => { delete going[name]; delete quiet[name]; });
   }
-  // 进游戏后在后台慢慢下，下好以后没网也能看
-  async function preload() { for (const n of Object.keys(DINO_MEDIA)) for (let i = 0; i < 3; i++) try { await media(n); break; } catch (e) { await new Promise((r) => setTimeout(r, 4000 * (i + 1))); } }
+  async function keep(c, name, url, b) { try { await c.put(url, new Response(b)); for (const k of await c.keys()) if (new URL(k.url).pathname.endsWith('/' + name) && !k.url.endsWith(url)) await c.delete(k); } catch (e) { } }
+  // 马上要看的：后台下载先让路，同时下 4 个，失败了自动再试
+  async function rush(names, on = () => true) {
+    const todo = [...new Set(names)].filter((n) => !urls[n]); let bad = null; if (!todo.length) return;
+    front++; if (window.Voice) Voice.hold(true); for (const n in quiet) if (!todo.includes(n)) quiet[n].abort();
+    const worker = async () => { while (todo.length && !bad && on()) { const f = todo.shift(); for (let n = 0; on(); n++) try { await media(f, n); break; } catch (e) { if (n >= 3) { bad = e; break; } await nap(800 * (n + 1)); } } };
+    try { await Promise.all([worker(), worker(), worker(), worker()]); } finally { front--; if (!front && window.Voice) Voice.hold(false); }
+    if (bad) throw bad;
+  }
+  // 进游戏后在后台慢慢下，下好以后没网也能看：先下正在看的书，再下别的图片，最后下动画；没下成的过一会儿再试
+  async function preload() {
+    const todo = Object.keys(DINO_MEDIA).sort((a, b) => a.endsWith('.mp4') - b.endsWith('.mp4')); let bad = 0;
+    while (todo.length) {
+      if (front) { await nap(400); continue; }
+      const f = todo.splice(Math.max(0, todo.findIndex((n) => like.has(n))), 1)[0];
+      try { await media(f, bad, true); bad = 0; } catch (e) { todo.push(f); if (!front) await nap(Math.min(30000, 2000 * ++bad)); }
+    }
+  }
 
   let ctx = null, page = null, me = null;
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -103,6 +134,7 @@
   }
   // ---------- 目录：摊开的书 ----------
   function index() {
+    like = new Set(B.pages.flatMap((p) => [p.bg, p.spot.poster, ...p.dinos.flatMap((d) => [d.id + '.webp', d.poster])]));
     const D = my(), got = B.dinos.filter((d) => D.cards.includes(d.id)).length;
     ctx.screen(`<div class="dn dn-index ${B.id}"><header class="bar"><button class="pill" id="back">◀ 书园</button><div class="dn-title">${B.name}</div><button class="pill" id="dCards">🃏 ${got}/${B.dinos.length}</button></header>
       <div class="dn-book">${B.src.map((p) => `<button class="dn-ch ${p.open ? 'on' : ''}" data-id="${p.id}"><i>${p.icon}</i><b>${p.name}</b><small>${p.open ? `${p.dinos[0].thing ? '看过' : '找到'} ${p.dinos.filter((d) => D.seen.includes(d.id)).length}/${p.dinos.length}` : '制作中'}</small></button>`).join('')}</div></div>`, B.bg);
@@ -111,18 +143,29 @@
     $$('.dn-ch').forEach((b) => b.onclick = () => { const p = B.src.find((x) => x.id === b.dataset.id); ctx.fx.tap(); if (p.open) enter(p); });
     talk(B.SAY.open);
   }
-  // 图片还没下载好时先等一下；没网就提示
-  async function ready(names, next) {
-    if (names.every((n) => urls[n])) return next();
-    const m = me; ctx.hush();
-    ctx.screen(`<div class="dn dn-wait"><i>${B.wait}</i><p>正在打开书…</p></div>`, B.bg);
-    try { await Promise.all(names.map(media)); if (me === m && alive()) next(); } catch (e) {
-      if (me !== m || !alive()) return;
-      $('.dn-wait').innerHTML = `<i>📡</i><p>图片还没有下载好，连上网再试一次。</p><div class="row"><button class="big" id="dAgain">再试一次</button><button class="big ghost" id="dHome">回地图</button></div>`;
-      $('#dAgain').onclick = () => ready(names, next); $('#dHome').onclick = leave;
-    }
+  // 图片还没下载好时先等一下，随时可以返回；没网就提示
+  async function ready(names, next, back = index) {
+    names = [...new Set(names)]; if (names.every((n) => urls[n])) return next();
+    const m = me, all = names.reduce((t, n) => t + DINO_MEDIA[n][1], 0); ctx.hush();
+    ctx.screen(`<div class="dn"><header class="bar"><button class="pill" id="back">◀ 返回</button><button class="pill" id="dHome">🏠 世界地图</button></header>
+      <div class="dn-wait"><i>${B.wait}</i><p>正在打开书…</p><div class="dn-load"><b></b></div><small></small></div></div>`, B.bg);
+    const box = $('.dn-wait'), on = () => box.isConnected && me === m && alive();   // 孩子点了返回，就不再等
+    $('#back').onclick = () => { ctx.fx.tap(); back(); }; $('#dHome').onclick = () => { ctx.fx.tap(); leave(); };
+    const t0 = Date.now(), tick = setInterval(() => {
+      if (!on()) return clearInterval(tick);
+      const p = Math.min(99, Math.floor(names.reduce((t, n) => t + (urls[n] ? DINO_MEDIA[n][1] : Math.min(got[n] || 0, DINO_MEDIA[n][1])), 0) / all * 100));
+      box.querySelector('.dn-load b').style.width = p + '%'; box.querySelector('p').textContent = `正在打开书… ${p}%`;
+      if (Date.now() - t0 > 8000) box.querySelector('small').textContent = '网有点慢。可以先返回玩别的，图片会自己接着下载。';
+    }, 250);
+    try { await rush(names, on); if (on()) next(); } catch (e) {
+      if (!on()) return;
+      box.innerHTML = `<i>📡</i><p>图片还没有下载好，连上网再试一次。</p><button class="big" id="dAgain">再试一次</button>`;
+      $('#dAgain').onclick = () => { ctx.fx.tap(); ready(names, next, back); };
+    } finally { clearInterval(tick); }
   }
-  const enter = (p) => ready([p.bg, ...p.dinos.map((d) => d.id + '.webp'), p.spot.poster, ...(p.games || []).flatMap((g) => [g.img, ...(g.rounds || []).flatMap((r) => r[1].map((id) => id + '.webp'))])].filter(Boolean), () => show(p, true));
+  // 书页只等这一页的图；小游戏的图等点了小游戏再等
+  const gameArt = (g) => [g.img, ...(g.rounds || []).flatMap((r) => r[1].map((id) => id + '.webp'))].filter(Boolean);
+  const enter = (p) => ready([p.bg, ...p.dinos.map((d) => d.id + '.webp')], () => show(p, true));
 
   // ---------- 立体书页 ----------
   function show(p, first) {
@@ -162,7 +205,7 @@
     $('.dn-volc').onclick = (e) => { if (p.spot.video) { ctx.fx.tap(); return cinema(p.spot); } ctx.fx.tap(); for (let i = 0; i < 5; i++) { const s = document.createElement('i'); s.textContent = p.spot.fx; s.style.animationDelay = i * .18 + 's'; s.style.left = 20 + Math.random() * 40 + '%'; e.currentTarget.append(s); setTimeout(() => s.remove(), 3200); } talk(p.spot.say); };
     $('#back').onclick = () => { ctx.fx.tap(); index(); };
     if ($('#dQuiz')) $('#dQuiz').onclick = () => { ctx.fx.tap(); quiz(p); };
-    $$('.dn-games button').forEach((b) => b.onclick = () => { ctx.fx.tap(); const g = p.games.find((x) => x.id === b.dataset.g); GAMES[g.id](p, g); });
+    $$('.dn-games button').forEach((b) => b.onclick = () => { ctx.fx.tap(); const g = p.games.find((x) => x.id === b.dataset.g); ready(gameArt(g), () => GAMES[g.id](p, g), () => show(p)); });
     if (first) { const t = $('.dn-turn'); setTimeout(() => t.remove(), 1100); setTimeout(() => { const e = $('.dn-page'); if (e) e.classList.remove('pop'); }, 2600); talk(p.name + '。', p.hello); }
   }
 
@@ -172,7 +215,7 @@
     const box = host.querySelector('.scr'), btn = host.querySelector('.play');
     const go = async () => {
       btn.textContent = '…'; btn.classList.add('load');
-      let u; try { u = await media(d.video); } catch (e) { btn.textContent = '▶'; btn.classList.remove('load'); return fail('动画还没有下载好，连上网再试一次。'); }
+      let u; try { await rush([d.video], () => box.isConnected); if (!box.isConnected) return; u = urls[d.video]; } catch (e) { btn.textContent = '▶'; btn.classList.remove('load'); return fail('动画还没有下载好，连上网再试一次。'); }
       if (!box.isConnected) return;
       let v = box.querySelector('video'); if (!v) { v = document.createElement('video'); v.playsInline = true; v.src = u; v.onended = () => { btn.hidden = false; btn.textContent = '↻'; if (d.after && box.isConnected) d.after(); }; box.insertBefore(v, btn); }
       v.currentTime = 0; btn.classList.remove('load'); btn.textContent = '▶';
@@ -284,7 +327,7 @@
       ctx.screen(`<div class="dn dn-cards"><header class="bar"><button class="pill" id="back">◀ 返回</button><div class="dn-title">我的${B.card}</div><div class="pill">${B.dinos.filter((d) => D.cards.includes(d.id)).length}/${B.dinos.length}</div></header><div class="grid">${B.dinos.map((d) => card(d, D.cards.includes(d.id))).join('')}</div></div>`, B.bg);
       $('#back').onclick = () => { ctx.fx.tap(); ctx.hush(); back(); };
       $$('.dn-tc').forEach((b) => b.onclick = () => { const d = DINOS.find((x) => x.id === b.dataset.id); if (!D.cards.includes(d.id)) { ctx.fx.bad(); return talk(COMMON.none); } replay(b, 'hop'); talk(d.say); });
-    });
+    }, back);
   }
   // ---------- 每一页的小游戏 ----------
   const frame = (p, name, body, cls = '') => {
