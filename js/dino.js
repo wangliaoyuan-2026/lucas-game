@@ -6,7 +6,7 @@
   const JELLY = '<svg class="em" viewBox="0 0 40 40"><path d="M5 21C5 9 12 4 20 4s15 5 15 17c-3 3-5-1-7.5 1s-5 2-7.5 0-5-1-7.5 0S8 24 5 21z" fill="#c792ea"/><path d="M11 24c-3 5 2 7 0 13M18 25c-2 5 2 6 0 13M24 25c2 5-2 6 0 13M30 24c3 5-2 7 0 13" stroke="#a86fd6" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="12" rx="4" ry="2.6" fill="#fff" opacity=".6"/></svg>';
   // 吃什么：[图标, 名字, 卡片上的话]
   const FOOD = {
-    meat: ['🥩', '肉'], plant: ['🌿', '植物'], fish: ['🐟', '鱼'], bug: ['🐛', '虫子和小动物'], mix: ['🍽️', '什么都吃一点', '什么都吃'], guess: ['🔎', '还在研究', '吃什么还在研究'],
+    meat: ['🥩', '肉'], plant: ['🌿', '植物'], fish: ['🐟', '鱼'], bug: ['🐛', '虫子和小动物'], mix: ['🍽️', '什么都吃一点', '什么都吃'], guess: ['🔎', '还在研究', '吃什么还在研究'], nectar: ['🌺', '花蜜'], blood: ['🩸', '血'], wood: ['🪵', '木头'], dung: ['💩', '粪球'],
     squid: ['🦑', '鱿鱼'], shell: ['🐚', '贝壳和海螺'], crab: ['🦀', '螃蟹'], shrimp: ['🦐', '小虾和磷虾'], grass: ['🌱', '海草'], jelly: [JELLY, '水母'], seal: ['🦭', '海豹'], plank: ['✨', '浮游生物'], snow: ['❄️', '海雪'], bact: ['🧫', '细菌做的食物'],
   };
   const COMMON = { no: '不对哦，再找一找。', yes: '答对啦！', hub: '欢迎来到立体书园！想看哪一本书？' };
@@ -25,6 +25,11 @@
       id: 'sea2', name: '海洋大探险', icon: '🐋', sub: '悬崖、热泉和冰海', bg: 'bg-sea', card: '探险卡', no: (d) => d.thing ? '' : d.no ? `不是鱼，是${d.kind}` : `是${d.kind}`, wait: '🐋',
       eats: ['fish', 'shell', 'crab', 'shrimp', 'squid', 'jelly'], eatQ: (d) => `${d.name}常常吃什么？`, tab: ['🏠', '住在哪里'], eras: ['海边', '珊瑚礁', '近海', '远洋', '深海', '冰海'], src: OCEAN2_BOOK,
       SAY: { open: '翻开海洋大探险，坐上潜水艇出发吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张探险卡！', full: '二十五张探险卡全部集齐啦！你真是海洋探险家！', none: '玩小挑战，就能得到这张探险卡。' },
+    },
+    {
+      id: 'insect', name: '昆虫立体书', icon: '🦋', sub: '56 种有趣的昆虫', bg: 'bg-insect', card: '昆虫卡', no: (d) => d.no ? `不是昆虫，是${d.kind}` : '', wait: '🐛',
+      eats: ['nectar', 'plant', 'bug', 'blood', 'wood', 'dung', 'mix'], eatQ: (d) => `${d.name}吃什么？`, tab: ['🏠', '住在哪里'], eras: ['花丛', '树上', '草丛', '水里', '地下', '空中'], src: INSECT_BOOK,
+      SAY: { open: '翻开昆虫立体书，去看看昆虫吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张昆虫卡！', full: '昆虫卡全部集齐啦！你真是昆虫小专家！', none: '玩小挑战，就能得到这张昆虫卡。' },
     },
   ];
   let B = BOOKS[0];   // 正在看的书
