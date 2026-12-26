@@ -1,7 +1,7 @@
 // 收集游戏里所有会朗读的句子，拆成小段，输出 JSON：[{pack, key}]。由 gen_voice.py 调用
 const path = require('path'), R = (f) => require(path.join(__dirname, '..', f));
 global.window = global; global.MutationObserver = class { observe() { } }; global.document = { documentElement: {} };
-['content/math-levels.js', 'js/characters.js', 'js/math.js', 'content/hanzi.js', 'js/hanzi.js', 'content/english.js', 'js/english.js', 'content/rewards.js', 'content/logic.js', 'js/play.js', 'js/mapart.js', 'content/idioms.js', 'content/idioms-py.js', 'js/idiom.js', 'js/voice.js'].forEach(R);
+['content/math-levels.js', 'js/characters.js', 'js/math.js', 'content/hanzi.js', 'js/hanzi.js', 'content/english.js', 'js/english.js', 'content/rewards.js', 'content/logic.js', 'js/play.js', 'js/mapart.js', 'content/idioms.js', 'content/idioms-py.js', 'js/idiom.js', 'content/dino.js', 'content/ocean.js', 'content/dino-media.js', 'js/dino.js', 'js/voice.js'].forEach(R);
 const seen = new Map();
 const add = (pack, x) => { if (!x) return; if (Array.isArray(x)) return x.forEach((y) => add(pack, y)); const en = typeof x === 'object'; for (const k of Voice.chunks(en ? x.en : x, en ? 'en' : 'zh')) if (!seen.has(k)) seen.set(k, pack); };
 // 界面
@@ -32,4 +32,6 @@ for (const lv of EnglishGen.levels) for (let r = 0; r < 400; r++) for (const t o
 // 成语接龙：成语、解释、提示用的单字
 Object.values(IdiomGame.SAY).forEach((t) => add('core', t));
 for (const x of IdiomGame.D.values()) if (x.kid) { add('idiom', x.w); add('idiom', x.m); [...x.w].forEach((c) => add('idiom', c)); }
+// 恐龙立体书
+DinoBook.LINES.forEach((t) => add('dino', t));
 console.log(JSON.stringify([...seen].map(([key, pack]) => ({ pack, key }))));

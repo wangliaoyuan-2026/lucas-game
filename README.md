@@ -38,3 +38,9 @@
 - `js/idiom.js` 游戏本体（听懂说的话、话筒、出题、徽章）；没有话筒或没网时用“选一选”“写一写”
 - `content/idioms.js` 成语库：`IDIOM_KID` 会出题的（带解释），`IDIOM_MORE` 只用来判断对错的
 - **加了成语之后**：`node tools/gen_idioms.js` 标拼音（多音字在里面的修正表改）→ `tools/gen_font.sh` → `.venv/bin/python tools/gen_voice.py`（已发布的声音包不动，只加新包）→ `python3 tools/release.py 版本号`
+
+## 立体书园（v2.3）
+- 先选书（恐龙、海洋），再翻页：点动物听介绍、看详细（身体、大小、食物、住哪里或什么时候、动画）、玩小挑战得卡片
+- `js/dino.js` 所有书共用的程序；`content/dino.js`、`content/ocean.js` 是两本书的内容；图片和动画在 `img/dino/`，由可灵 AI 生成，不是真实照片，恐龙的颜色是想象的
+- **加一本新书**：照 `content/ocean.js` 写一个内容文件 → 在 `js/dino.js` 的 `BOOKS` 里加一项 → 把文件加进 `index.html`、`sw.js` 的 FILES 和 `tools/collect_speech.js` → 图片放进 `img/dino/` 后运行 `python3 tools/dino_media.py` → 补声音 → 发布
+- 抠图：`tools/cut_dino.py`、`tools/cut_sea.py`；念错的多音字在 `tools/gen_voice.py` 的 `SOUND` 里改

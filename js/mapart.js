@@ -22,6 +22,10 @@
       sand: '#ffe6c7', grass: '#ffc1dd', grassD: '#f59ac3', deco: ['🍭', '🍬', '🧁', '🍭'],
       castle: { wall: '#e1f5fe', wallD: '#b3e1f7', roof: '#ec407a', roofD: '#c2185b', flag: '#29b6f6' },
       ground: ['#ffe4f1', '#fdd5e8'], road: '#fff1c9', end: '🍭' },
+    { id: 'dino', name: '立体书园', sub: '恐龙 · 海洋', open: true,
+      sand: '#ecd3a0', grass: '#a3c76d', grassD: '#7fa64c', deco: ['🌋', '🐳', '🌴', '🐚'],
+      castle: { wall: '#f3e2bd', wallD: '#dcc08a', roof: '#8d5a2b', roofD: '#6b421c', flag: '#ff7043' },
+      ground: ['#efe3bf', '#e4d3a0'], road: '#efe1bd', end: '🦖' },
   ];
 
   // ---------- 城堡 ----------

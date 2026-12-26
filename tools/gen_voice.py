@@ -8,14 +8,19 @@ CACHE = ROOT / 'private/voice-cache'; CACHE.mkdir(parents=True, exist_ok=True)
 VOICES = {'zh': ('zh-CN-YunxiaNeural', '-4%'), 'en': ('en-US-AnaNeural', '-12%')}
 items = json.loads(subprocess.run(['node', str(ROOT / 'tools/collect_speech.js')], capture_output=True, text=True, check=True).stdout)
 
+# 多音字：念的时候换成同音字，屏幕上的字不变
+SOUND = {'宽咽': '宽烟'}
+
 def path(key):
-    return CACHE / (hashlib.md5((key + str(VOICES[key[:2]]) + 'trim2').encode()).hexdigest() + '.mp3')
+    fix = 'sound' if any(w in key for w in SOUND) else ''
+    return CACHE / (hashlib.md5((key + str(VOICES[key[:2]]) + 'trim2' + fix).encode()).hexdigest() + '.mp3')
 
 async def one(key, sem):
     out = path(key)
     if out.exists() and out.stat().st_size > 300: return True
     lang, text = key.split('|', 1); voice, rate = VOICES[lang]
     if key == 'zh|0': text = '零'
+    for w, s in SOUND.items(): text = text.replace(w, s)
     if lang == 'en' and re.fullmatch(r'[A-Za-z]', text): text = text.upper() + '.'
     async with sem:
         for n in range(5):
@@ -50,7 +55,7 @@ async def main():
         if not buf: return
         (ROOT / f'voice/{name}.bin').write_bytes(buf)
         packs.append({'name': name, 'v': hashlib.md5(buf).hexdigest()[:8], 'n': len(buf)}); buf = bytearray()
-    for group in ['core', 'hanzi', 'english', 'idiom']:
+    for group in ['core', 'hanzi', 'english', 'idiom', 'dino']:
         count = max([int(n.rsplit('-', 1)[1]) for n in keep if n.startswith(f'pack-{group}-')], default=0)
         for x in items:
             f = path(x['key'])

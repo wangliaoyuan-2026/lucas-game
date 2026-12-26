@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.2.0';
+  const VERSION = 'v2.3.0';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -20,6 +20,7 @@
     poem: { stars: {}, review: [], stats: {}, wrongLog: [] },
     logic: { stars: {}, review: [], stats: {}, wrongLog: [] },
     idiom: { stars: {}, review: [], stats: {}, wrongLog: [], best: 0 },   // best：一次最多接了几个
+    dino: { stars: {}, review: [], stats: {}, wrongLog: [], seen: [], films: [], cards: [] },   // 立体书园：看过的动物、看过的动画、恐龙卡
     cards: [],    // 汉字奖励：动物明信片
     magnets: [],  // 英文奖励：冰箱贴
   });
@@ -38,7 +39,7 @@
   // 每台设备一个 ID：统计按设备分开记，多设备同步时相加
   let DEV = null;
   try { DEV = localStorage.getItem('lucas-game-dev'); if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); localStorage.setItem('lucas-game-dev', DEV); } } catch (e) { DEV = 'dev'; }
-  const KEYS = ['math', 'hanzi', 'english', 'poem', 'logic', 'idiom'];
+  const KEYS = ['math', 'hanzi', 'english', 'poem', 'logic', 'idiom', 'dino'];
   function migrate() {
     // 角色换成自己的名字（家长改过的名字不动）
     if (S.names.cat === '\u6c64\u59c6') S.names.cat = 'Lucas 猫';
@@ -243,7 +244,7 @@
       </div>`, 'bg-sky');
     $('#go').onclick = () => {
       started = true; audio(); fx.win();
-      loadVoices(); if (window.Voice) Voice.load();
+      loadVoices(); if (window.Voice) Voice.load(); setTimeout(() => DinoBook.preload(), 6000);
       syncNow();
       setTimeout(() => say(`Lucas，欢迎来到闯关乐园！帮${S.names.cat}抓住${S.names.mouse}吧！`), 400);
       showHome();
@@ -257,6 +258,7 @@
     if (outOfFuel()) return showFuelOut();
     const prog = (id) => {
       if (id === 'idiom') return `🏅 ${IdiomGame.BADGES.filter((b) => S.idiom.best >= b[0]).length}/${IdiomGame.BADGES.length} · 最多接 ${S.idiom.best} 个`;
+      if (id === 'dino') return `🃏 动物卡 ${S.dino.cards.length}/${DinoBook.DINOS.length}`;
       const D = S[id], sj = SUBJECTS[id]; if (!D || !sj) return '';
       const st = Object.values(D.stars).reduce((a, b) => a + b, 0);
       return `⭐ ${st} · 已过 ${Object.keys(D.stars).length}/${sj.levels.length} 关`;
@@ -270,8 +272,8 @@
       <div class="world">
         <div class="waves"></div>
         <span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span>
-        <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M18 30 Q34 8 50 28 Q66 8 82 30 Q92 52 82 76 Q66 96 50 76 Q34 96 18 76"/></svg>
-        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 14 Q50 4 74 14 Q90 28 74 41 Q50 50 26 41 Q10 56 26 69 Q50 80 74 69"/></svg>
+        <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M13 29 Q25 12 38 27 Q50 12 63 27 Q75 12 87 29 Q95 55 80 78 Q65 96 50 78 Q35 96 20 78"/></svg>
+        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 13 Q50 4 74 13 Q90 25 74 37 Q50 46 26 37 Q10 49 26 61 Q50 70 74 61 Q80 80 50 84"/></svg>
         ${MapArt.ISLANDS.map((t) => `
           <button class="isle ${t.open ? '' : 'locked'}" data-id="${t.id}">
             ${MapArt.island(t)}
@@ -288,6 +290,7 @@
     app.querySelectorAll('.isle').forEach((b) => b.onclick = () => {
       const id = b.dataset.id;
       if (id === 'idiom') { fx.tap(); IdiomGame.open(IDIOM_CTX); }
+      else if (id === 'dino') { fx.tap(); DinoBook.open(DINO_CTX); }
       else if (SUBJECTS[id]) { fx.tap(); cur = SUBJECTS[id]; showMap(); }
       else { fx.bad(); say(`${themeOf(id).name}还在建造中，很快就能去探险啦！`); }
     });
@@ -303,6 +306,9 @@
     count: () => { const m = myStats(S.idiom); (m.chain = m.chain || { right: 0, wrong: 0 }).right++; },
     begin: () => (run = { idiom: true }), alive: (r) => run === r, end: () => { run = null; save(); syncNow(); },
   };
+
+  // 立体书园（js/dino.js）要用到的东西
+  const DINO_CTX = { ...IDIOM_CTX, data: () => S.dino, audio, begin: () => (run = { dino: true }) };
 
   // ================= 岛内地图：一关一座城堡 =================
   const levelById = (id) => cur.levels.find((l) => l.id === id);
@@ -910,6 +916,9 @@
         <section><h3>成语接龙</h3>
           <p>一次最多接了 ${S.idiom.best} 个 · 一共接对 ${(sumStats(S.idiom).chain || { right: 0 }).right} 个</p>
           <p class="note">“说一说”用的是设备自带的语音识别，需要允许使用话筒，通常要联网，声音会交给苹果或浏览器的识别服务处理。不想用可以拒绝，改用“选一选”，没网也能玩。</p></section>
+        <section><h3>立体书园</h3>
+          ${DinoBook.BOOKS.map((b) => `<p>${b.icon} ${b.name}：认识了 ${b.dinos.filter((d) => S.dino.seen.includes(d.id)).length}/${b.dinos.length} 种动物 · 卡片 ${b.dinos.filter((d) => S.dino.cards.includes(d.id)).length} 张</p>`).join('')}
+          <p class="note">图片和动画由可灵 AI 生成，恐龙的颜色是想象的；海洋动物的样子和官方照片对照过。</p></section>
         <section><h3>危险操作</h3><button class="mini danger" id="wipe">清空全部进度</button></section>
       </div>`, 'bg-plain');
     $('#back').onclick = () => {
