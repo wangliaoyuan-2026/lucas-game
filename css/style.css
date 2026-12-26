@@ -635,7 +635,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .dn-d .sh { position: absolute; left: 14%; right: 14%; bottom: -2.5%; height: 11%; border-radius: 50%; background: rgba(50, 40, 10, .32); filter: blur(.7vmin); }
 .dn-d .tag { position: absolute; left: 50%; top: 0; transform: translate(-50%, -104%); white-space: nowrap; background: #fffbe9; border-radius: 99px; min-height: 40px; padding: .4vmin 2vmin; font-size: max(15px, 2.7vmin); font-weight: 800; color: #6b431a; box-shadow: 0 .5vmin 0 rgba(90, 60, 20, .35); }
 .dn-d.seen .tag { background: #d8f3c4; } .dn-d.act { z-index: 9 !important; } .dn-d.act .tag { background: #ffd54f; }
-.dn-d.hop { animation: dnHop .8s; } .dn-d.air .sh { display: none; } .dn-d.air .pic img { animation: dnFloat 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); }
+.dn-d.hop { animation: dnHop .8s; } .dn-d.air .sh, .dn-d.flat .sh { display: none; } .dn-d.air .pic img { animation: dnFloat 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); }
 @keyframes dnFloat { 50% { transform: translateY(-5%) rotate(-1.5deg); } }
 @keyframes dnBreath { 50% { transform: scale(1.012, 1.028); } }
 @keyframes dnHop { 0%, 100% { transform: none; } 25% { transform: translateY(-6%) rotate(-2.5deg) scale(1.08); } 50% { transform: translateY(0) rotate(2deg) scale(1.05); } 75% { transform: translateY(-3%) rotate(-1deg) scale(1.03); } }
@@ -703,6 +703,7 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 .dn-page.dark [data-id=angler], .dn-page.dark [data-id=gulper], .dn-page.dark [data-id=swallow], .dn-page.dark [data-id=sperm] { --lit: 1.5; }
 .dn-sign { position: absolute; z-index: 1; background: rgba(255, 255, 255, .88); color: #2b6489; border-radius: 1.4vmin; padding: .5vmin 1.8vmin; font-weight: 800; font-size: max(15px, 2.8vmin); }
 .dn-size.tiny { align-content: center; } .dn-size .hand { flex: none; position: relative; text-align: center; } .dn-size .hand svg { display: block; width: 100%; } .dn-size .hand b { position: absolute; left: 50%; top: 101%; transform: translateX(-50%); white-space: nowrap; font-size: max(13px, 2.4vmin); }
+.dn-size { position: relative; } .dn-size .zoom { position: absolute; right: 3cqw; top: 5cqh; width: min(24cqw, 44cqh); aspect-ratio: 1; border-radius: 50%; background: #fffbe9; border: .8vmin solid #f2b84b; display: grid; place-items: center; } .dn-size .zoom img { width: 78%; max-height: 74%; object-fit: contain; } .dn-size .zoom b { position: absolute; top: 103%; white-space: nowrap; font-size: max(13px, 2.4vmin); }
 .dn-bins.many { gap: 1.4vmin; padding: 1vmin 2vmin 3vmin; } .dn-bins.many button { padding: 1.2vmin .4vmin; } .dn-bins.many b { font-size: max(16px, 3.4vmin); } .dn-bins.many i { font-size: max(30px, 8vmin); }
 .dn-hide, .dn-torch { flex: 1; min-height: 0; margin: 0 2.4vmin; border-radius: 3vmin; position: relative; overflow: hidden; box-shadow: inset 0 0 0 .6vmin #fff; }
 .dn-hide { overflow-x: auto; background: #1c8fb0; } .hidebox { position: relative; height: 100%; min-width: 100%; aspect-ratio: 1.6; } .hidebox > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

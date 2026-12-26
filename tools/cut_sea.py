@@ -22,14 +22,15 @@ for a in sys.argv[1:]:
     seed = ~near(dist >= (lo * .7 if low else 9 if white else 16), 4)
     if box: l, t, r, b = map(float, box.split(',')); seed[int(H * t / 100):int(H * b / 100), int(W * l / 100):int(W * r / 100)] = False
     bg = flood(dist < lo, seed)
-    if not white and k[0][0] > 150:   # 粉色底上的影子也是粉的，一起去掉
+    pink = base[..., 0].mean() > base[..., 2].mean()
+    if not white and pink:   # 粉色底上的影子也是粉的，一起去掉
         c = np.minimum(im[..., 0], im[..., 2]) - im[..., 1]; bg |= (c > .22 * im.max(2)) & (yy > H * .5)
     edge = near(bg, 3) & ~bg
     al = np.where(bg, 0.0, 1.0); al[edge] = np.clip(dist[edge] / full, 0, 1)
     rgb = np.where(al[..., None] > .02, (im - (1 - al[..., None]) * base) / np.maximum(al[..., None], .02), 0).clip(0, 255)
     if not white:   # 边上还沾着一点底色：去掉
         s = near(bg, 5) & ~bg; r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        if k[0][0] > k[0][2] or k[0][0] > 150: c = np.minimum(r, b); m = s & (c > g + 8); d = (c - g) * .9; r[m] -= d[m]; b[m] -= d[m]
+        if pink: c = np.minimum(r, b); m = s & (c > g + 8); d = (c - g) * .9; r[m] -= d[m]; b[m] -= d[m]
         else: m = s & (b > np.maximum(r, g) + 8); b[m] = np.maximum(r, g)[m] + 4
     # 去掉离得很远的小碎点
     keep = al > .1; ys, xs = np.where(keep & near(near(al > .6, 1) & keep, 1)); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1

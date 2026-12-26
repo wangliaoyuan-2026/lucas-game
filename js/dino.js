@@ -6,7 +6,7 @@
   const JELLY = '<svg class="em" viewBox="0 0 40 40"><path d="M5 21C5 9 12 4 20 4s15 5 15 17c-3 3-5-1-7.5 1s-5 2-7.5 0-5-1-7.5 0S8 24 5 21z" fill="#c792ea"/><path d="M11 24c-3 5 2 7 0 13M18 25c-2 5 2 6 0 13M24 25c2 5-2 6 0 13M30 24c3 5-2 7 0 13" stroke="#a86fd6" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="12" rx="4" ry="2.6" fill="#fff" opacity=".6"/></svg>';
   // 吃什么：[图标, 名字, 卡片上的话]
   const FOOD = {
-    meat: ['🥩', '肉'], plant: ['🌿', '植物'], fish: ['🐟', '鱼'], bug: ['🐛', '虫子和小动物'], mix: ['🍽️', '什么都吃一点', '什么都吃'], guess: ['🔎', '还在研究', '吃什么还在研究'], nectar: ['🌺', '花蜜'], blood: ['🩸', '血'], wood: ['🪵', '木头'], dung: ['💩', '粪球'],
+    meat: ['🥩', '肉'], plant: ['🌿', '植物'], fish: ['🐟', '鱼'], bug: ['🐛', '虫子和小动物'], mix: ['🍽️', '什么都吃一点', '什么都吃'], guess: ['🔎', '还在研究', '吃什么还在研究'], nectar: ['🌺', '花蜜'], blood: ['🩸', '血'], wood: ['🪵', '木头'], dung: ['💩', '粪球'], sap: ['💧', '植物的汁水', '喝植物的汁水'], snail: ['🐌', '小蜗牛', '宝宝吃小蜗牛'], fruit: ['🍎', '熟透的水果'], rot: ['🍂', '霉菌'], none: ['🌙', '不吃东西', '长大后不吃东西'],
     squid: ['🦑', '鱿鱼'], shell: ['🐚', '贝壳和海螺'], crab: ['🦀', '螃蟹'], shrimp: ['🦐', '小虾和磷虾'], grass: ['🌱', '海草'], jelly: [JELLY, '水母'], seal: ['🦭', '海豹'], plank: ['✨', '浮游生物'], snow: ['❄️', '海雪'], bact: ['🧫', '细菌做的食物'],
   };
   const COMMON = { no: '不对哦，再找一找。', yes: '答对啦！', hub: '欢迎来到立体书园！想看哪一本书？' };
@@ -27,9 +27,9 @@
       SAY: { open: '翻开海洋大探险，坐上潜水艇出发吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张探险卡！', full: '二十五张探险卡全部集齐啦！你真是海洋探险家！', none: '玩小挑战，就能得到这张探险卡。' },
     },
     {
-      id: 'insect', name: '昆虫立体书', icon: '🦋', sub: '56 种有趣的昆虫', bg: 'bg-insect', card: '昆虫卡', no: (d) => d.no ? `不是昆虫，是${d.kind}` : '', wait: '🐛',
-      eats: ['nectar', 'plant', 'bug', 'blood', 'wood', 'dung', 'mix'], eatQ: (d) => `${d.name}吃什么？`, tab: ['🏠', '住在哪里'], eras: ['花丛', '树上', '草丛', '水里', '地下', '空中'], src: INSECT_BOOK,
-      SAY: { open: '翻开昆虫立体书，去看看昆虫吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张昆虫卡！', full: '昆虫卡全部集齐啦！你真是昆虫小专家！', none: '玩小挑战，就能得到这张昆虫卡。' },
+      id: 'insect', name: '昆虫立体书', icon: '🦋', sub: '34 种有趣的小虫子', bg: 'bg-insect', card: '昆虫卡', no: (d) => d.no ? `不是昆虫，是${d.kind}` : '', wait: '🐛',
+      eats: ['nectar', 'plant', 'bug', 'blood', 'wood', 'dung', 'mix', 'sap', 'snail', 'fruit', 'rot'], eatQ: (d) => `${d.name}吃什么？`, tab: ['🏠', '住在哪里'], eras: ['花丛', '树上', '草丛', '水里', '地下', '空中'], src: INSECT_BOOK,
+      SAY: { open: '翻开昆虫立体书，去看看昆虫吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张昆虫卡！', full: '三十四张昆虫卡全部集齐啦！你真是昆虫小专家！', none: '玩小挑战，就能得到这张昆虫卡。' },
     },
   ];
   let B = BOOKS[0];   // 正在看的书
@@ -135,7 +135,7 @@
         <button class="dn-volc ${p.spot.icon ? 'ico' : ''}" style="left:${p.spot.at[0]}%;top:${p.spot.at[1]}%;width:${p.spot.at[2]}%;height:${p.spot.at[3]}%" aria-label="点一点">${p.spot.icon ? `<span class="fall">${p.spot.icon}</span>` : ''}</button>
         ${(p.signs || []).map((q) => `<span class="dn-sign" style="left:${q[0]}%;bottom:${q[1]}%">${q[2]}</span>`).join('')}
         ${p.flaps.map((f, i) => `<button class="dn-flap" data-i="${i}" style="left:${f.at[0]}%;bottom:${f.at[1]}%" aria-label="翻一翻"><span class="in">${f.in}</span><span class="lid">${f.icon}</span></button>`).join('')}
-        ${p.dinos.map((d, i) => `<div class="dn-d ${d.flip ? 'flip' : ''} ${d.air ? 'air' : ''} ${D.seen.includes(d.id) ? 'seen' : ''}" data-id="${d.id}" style="left:${d.at[0]}%;bottom:${d.at[1]}%;width:${d.at[2]}%;z-index:${d.z};--i:${i}">
+        ${p.dinos.map((d, i) => `<div class="dn-d ${d.flip ? 'flip' : ''} ${d.air ? 'air' : ''} ${d.flat ? 'flat' : ''} ${D.seen.includes(d.id) ? 'seen' : ''}" data-id="${d.id}" style="left:${d.at[0]}%;bottom:${d.at[1]}%;width:${d.at[2]}%;z-index:${d.z};--i:${i}">
           <span class="sh"></span><button class="pic" aria-label="${d.name}">${img(d)}</button><button class="tag">🔊 ${d.name}</button></div>`).join('')}
       </div></div>
       <div class="dn-card" id="dCard" hidden></div>
@@ -212,9 +212,9 @@
         // 恐龙、Lucas、小汽车用同一个比例（m = 一米多少像素），又要放得进画面
         const el = $(`#dMain`), pic = new Image(); pic.src = urls[d.id + '.webp'];
         // 很小的动物和小朋友的手比（手掌连手指约 14 厘米）
-        const tiny = () => { const h = d.len * pic.naturalHeight / pic.naturalWidth, W = d.len + .18, m = Math.min(el.clientWidth * .9 / W, el.clientHeight * .8 / Math.max(h, .2)); main.innerHTML = `<div class="dn-size tiny"><div class="ruler" style="width:${W * m}px"><div class="hand" style="width:${.118 * m}px">${HAND}<b>小朋友的手</b></div><div style="width:${d.len * m}px">${img(d)}</div></div></div>`; };
+        const tiny = () => { const h = d.len * pic.naturalHeight / pic.naturalWidth, W = d.len + .18, m = Math.min(el.clientWidth * .9 / W, el.clientHeight * .8 / Math.max(h, .2)); main.innerHTML = `<div class="dn-size tiny"><div class="ruler" style="width:${W * m}px"><div class="hand" style="width:${.118 * m}px">${HAND}<b>小朋友的手</b></div><div style="width:${d.len * m}px">${img(d)}</div></div>${d.len * m < 60 ? `<div class="zoom">${img(d)}<b>🔍 放大看</b></div>` : ''}</div>`; };
         const draw = () => {
-          if (d.len < .6) return tiny();
+          if (d.len < .6 || d.hand) return tiny();
           const h = d.len * pic.naturalHeight / pic.naturalWidth, W = d.len + 1.9, m = Math.min(el.clientWidth * .95 / W, el.clientHeight * .88 / (Math.max(h, 2) + 1.9)), px = (x) => (x * m).toFixed(1) + 'px';
           const car = `<span style="width:${px(4.5)}">${CAR}</span>`;
           main.innerHTML = `<div class="dn-size" style="--m:${px(1)}"><div class="ruler" style="width:${px(W)}"><div class="lu" style="width:${px(1.3)}">${ctx.rider('kitty', 'happy')}<b>Lucas</b></div><div style="width:${px(d.len)}">${img(d)}</div></div>
@@ -225,7 +225,7 @@
       },
       eat() {
         const f = FOOD[d.food]; main.innerHTML = `<div class="dn-eat"><div class="fit">${fitted(d)}</div><button class="food" aria-label="喂它">${f[0]}</button></div>`;
-        main.querySelector('.food').onclick = (e) => { ctx.fx.ok(); replay(e.currentTarget, 'fly'); replay(main.querySelector('.fit'), 'nod'); };
+        main.querySelector('.food').onclick = (e) => { if (d.food === 'none') { ctx.fx.tap(); return talk(d.eat); } ctx.fx.ok(); replay(e.currentTarget, 'fly'); replay(main.querySelector('.fit'), 'nod'); };
         line(d.eat); talk(d.eat);
       },
       when() {

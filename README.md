@@ -46,4 +46,4 @@
 - 先选书（恐龙、海洋、海洋大探险、昆虫），再翻页：点动物听介绍、看详细（身体、大小、食物、住哪里或什么时候、动画）、玩小挑战得卡片
 - `js/dino.js` 所有书共用的程序；`content/dino.js`、`content/ocean.js`、`content/ocean2.js`、`content/insect.js` 是四本书的内容；图片和动画在 `img/dino/`，由可灵 AI 生成，不是真实照片，恐龙的颜色是想象的
 - **加一本新书**：照 `content/ocean.js` 写一个内容文件 → 在 `js/dino.js` 的 `BOOKS` 里加一项 → 把文件加进 `index.html`、`sw.js` 的 FILES 和 `tools/collect_speech.js` → 图片放进 `img/dino/` 后运行 `python3 tools/dino_media.py` → 补声音 → 发布
-- 抠图：`tools/cut_dino.py`、`tools/cut_sea.py`；念错的多音字在 `tools/gen_voice.py` 的 `SOUND` 里改
+- 抠图：`tools/cut_dino.py`、`tools/cut_sea.py`；`flat: true` 不画影子，`hand: true` 和小手比大小；念错的多音字在 `tools/gen_voice.py` 的 `SOUND` 里改
