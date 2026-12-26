@@ -1,35 +1,35 @@
-// 探险地图的美术：世界地图上的小岛、岛内的城堡和探险小路（全部用 SVG 画，离线可用）
+// 探险地图的美术：世界地图上的小岛、岛内的城堡和探险小路
 (function () {
   // 每座岛的主题：名字、颜色、装饰
   const ISLANDS = [
     { id: 'math', name: '奶酪探险岛', sub: '数学 · 猫抓老鼠', open: true,
-      sand: '#f7dc9a', grass: '#8fd16a', grassD: '#6cb84a', deco: ['🌴', '🧀', '🌴', '🍄'],
+      deco: ['🌴', '🧀', '🌴', '🍄'],
       castle: { wall: '#ffe0a3', wallD: '#f5c26b', roof: '#ff7043', roofD: '#e64a19', flag: '#e53935' },
       ground: ['#bfe9a1', '#a8de86'], road: '#f1cf8b', end: '🧀' },
     { id: 'hanzi', name: '汉字城堡山', sub: '识字 · 学词语', open: true,
-      sand: '#f6dcb4', grass: '#a5d6a7', grassD: '#81c784', deco: ['🎋', '🏮', '🌸', '🎋'],
+      deco: ['🎋', '🏮', '🌸', '🎋'],
       castle: { wall: '#fde7f0', wallD: '#f6c3d8', roof: '#8e24aa', roofD: '#6a1b9a', flag: '#ffca28' },
       ground: ['#e3f3d6', '#cfeac0'], road: '#ead2b0', end: '📜' },
     { id: 'logic', name: '思维迷宫岛', sub: '拼图 · 编程', open: true,
-      sand: '#e6dcc3', grass: '#9fd8d2', grassD: '#6fbdb5', deco: ['🧩', '🚙', '🧩', '🌵'],
+      deco: ['🧩', '🚙', '🧩', '🌵'],
       castle: { wall: '#e3f6f5', wallD: '#b9e2df', roof: '#00897b', roofD: '#00695c', flag: '#ffb300' },
       ground: ['#d9f1ee', '#c3e6e1'], road: '#efe1bd', end: '🏆' },
     { id: 'idiom', name: '成语接龙', sub: '成语 · 接龙', open: true,
-      sand: '#e9d6a8', grass: '#5fae6a', grassD: '#428a4e', deco: ['🌲', '🦉', '🍄', '🌲'],
+      deco: ['🌲', '🦉', '🍄', '🌲'],
       castle: { wall: '#e0d6cf', wallD: '#c4b5aa', roof: '#2e7d32', roofD: '#1b5e20', flag: '#fdd835' },
       ground: ['#d5ecd2', '#bfe0bb'], road: '#efe1bd', end: '🐲' },
     { id: 'english', name: 'ABC 糖果岛', sub: '英文 · RAZ', open: true,
-      sand: '#ffe6c7', grass: '#ffc1dd', grassD: '#f59ac3', deco: ['🍭', '🍬', '🧁', '🍭'],
+      deco: ['🍭', '🍬', '🧁', '🍭'],
       castle: { wall: '#e1f5fe', wallD: '#b3e1f7', roof: '#ec407a', roofD: '#c2185b', flag: '#29b6f6' },
       ground: ['#ffe4f1', '#fdd5e8'], road: '#fff1c9', end: '🍭' },
-    { id: 'dino', name: '立体书园', sub: '恐龙 · 海洋', open: true,
-      sand: '#ecd3a0', grass: '#a3c76d', grassD: '#7fa64c', deco: ['🌋', '🐳', '🌴', '🐚'],
+    { id: 'dino', name: '立体书园', sub: '恐龙 · 海洋 · 探险', open: true,
+      deco: ['🌋', '🐳', '🌴', '🐚'],
       castle: { wall: '#f3e2bd', wallD: '#dcc08a', roof: '#8d5a2b', roofD: '#6b421c', flag: '#ff7043' },
       ground: ['#efe3bf', '#e4d3a0'], road: '#efe1bd', end: '🦖' },
   ];
 
   // ---------- 城堡 ----------
-  // c: 颜色；opt.boss 大城堡带皇冠；opt.small 世界地图上的小城堡
+  // c: 颜色；opt.boss 大城堡带皇冠
   function castle(c, opt = {}) {
     const cren = (x, y, w, n) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * (w / n) + w / n * 0.15}" y="${y - 6}" width="${w / n * 0.7}" height="7" rx="1"/>`).join('');
     const tower = (x, h) => `
@@ -60,20 +60,8 @@
     </svg>`;
   }
 
-  // ---------- 世界地图上的小岛 ----------
-  function island(t) {
-    return `<svg class="island-svg" viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="150" cy="128" rx="148" ry="80" fill="rgba(255,255,255,.28)"/>
-      <path d="M30,120 C20,70 80,40 140,45 C200,35 280,60 275,115 C285,165 220,195 150,190 C80,198 35,170 30,120 Z" fill="${t.sand}"/>
-      <path d="M50,112 C45,78 95,58 145,60 C195,53 255,73 252,110 C258,148 205,168 150,165 C95,171 55,148 50,112 Z" fill="${t.grass}"/>
-      <path d="M70,140 C110,160 200,162 238,132 C230,154 200,166 150,165 C110,168 82,158 70,140 Z" fill="${t.grassD}"/>
-      <text x="62" y="112" font-size="34">${t.deco[0]}</text>
-      <text x="212" y="104" font-size="30">${t.deco[2]}</text>
-      <text x="196" y="156" font-size="24">${t.deco[1]}</text>
-      <text x="82" y="160" font-size="22">${t.deco[3]}</text>
-      <g transform="translate(108,30) scale(.7)">${castle(t.castle).replace(/<svg[^>]*>|<\/svg>/g, '')}</g>
-    </svg>`;
-  }
+  // ---------- 世界地图上的小岛（图片在 img/map/） ----------
+  const island = (id) => `<span class="isle-art"><img src="img/map/${id}.webp" alt="" draggable="false"></span>`;
 
   // ---------- 岛内探险小路 ----------
   // 每关一个点，左右蛇形排列；返回每个点的位置（x 百分比，y 像素）和整条路的 SVG

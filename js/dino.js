@@ -7,7 +7,7 @@
   // 吃什么：[图标, 名字, 卡片上的话]
   const FOOD = {
     meat: ['🥩', '肉'], plant: ['🌿', '植物'], fish: ['🐟', '鱼'], bug: ['🐛', '虫子和小动物'], mix: ['🍽️', '什么都吃一点', '什么都吃'], guess: ['🔎', '还在研究', '吃什么还在研究'],
-    squid: ['🦑', '鱿鱼'], shell: ['🐚', '贝壳和海螺'], crab: ['🦀', '螃蟹'], shrimp: ['🦐', '小虾和磷虾'], grass: ['🌱', '海草'], jelly: [JELLY, '水母'], seal: ['🦭', '海豹'], plank: ['✨', '浮游生物'],
+    squid: ['🦑', '鱿鱼'], shell: ['🐚', '贝壳和海螺'], crab: ['🦀', '螃蟹'], shrimp: ['🦐', '小虾和磷虾'], grass: ['🌱', '海草'], jelly: [JELLY, '水母'], seal: ['🦭', '海豹'], plank: ['✨', '浮游生物'], snow: ['❄️', '海雪'], bact: ['🧫', '细菌做的食物'],
   };
   const COMMON = { no: '不对哦，再找一找。', yes: '答对啦！', hub: '欢迎来到立体书园！想看哪一本书？' };
   const BOOKS = [
@@ -20,6 +20,11 @@
       id: 'sea', name: '海洋立体书', icon: '🐳', sub: '从海边一直到深海', bg: 'bg-sea', card: '海洋卡', no: (d) => d.no ? `不是鱼，是${d.kind}` : `是${d.kind}`, wait: '🐚',
       eats: ['fish', 'shell', 'crab', 'shrimp', 'grass', 'squid', 'jelly', 'seal'], eatQ: (d) => `${d.name}常常吃什么？`, tab: ['🏠', '住在哪里'], eras: ['海边', '珊瑚礁', '近海', '远洋', '深海', '冰海'], src: OCEAN_BOOK,
       SAY: { open: '翻开海洋立体书，跟着海浪出发吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张海洋卡！', full: '三十一张海洋卡全部集齐啦！你真是海洋小专家！', none: '玩小挑战，就能得到这张海洋卡。' },
+    },
+    {
+      id: 'sea2', name: '海洋大探险', icon: '🐋', sub: '悬崖、热泉和冰海', bg: 'bg-sea', card: '探险卡', no: (d) => d.thing ? '' : d.no ? `不是鱼，是${d.kind}` : `是${d.kind}`, wait: '🐋',
+      eats: ['fish', 'shell', 'crab', 'shrimp', 'squid', 'jelly'], eatQ: (d) => `${d.name}常常吃什么？`, tab: ['🏠', '住在哪里'], eras: ['海边', '珊瑚礁', '近海', '远洋', '深海', '冰海'], src: OCEAN2_BOOK,
+      SAY: { open: '翻开海洋大探险，坐上潜水艇出发吧！', all: '这一页的朋友，你全都找到啦！去玩小挑战吧！', card: '你得到了一张探险卡！', full: '二十五张探险卡全部集齐啦！你真是海洋探险家！', none: '玩小挑战，就能得到这张探险卡。' },
     },
   ];
   let B = BOOKS[0];   // 正在看的书
@@ -46,7 +51,7 @@
   for (const b of BOOKS) { b.pages = b.src.filter((p) => p.open); b.all = b.pages.flatMap((p) => p.dinos); b.dinos = b.all.filter((d) => !d.thing); b.pages.forEach((p) => { p.book = b; }); }
   const PAGES = BOOKS.flatMap((b) => b.pages), ALL = BOOKS.flatMap((b) => b.all), DINOS = ALL.filter((d) => !d.thing);   // DINOS：有卡片的动物；ALL：还包括化石和工具
   // 所有会朗读的句子（生成声音时用）
-  const LINES = [...Object.values(COMMON), ...BOOKS.flatMap((b) => [b.name + '。', ...Object.values(b.SAY)]), shadow, ...PAGES.flatMap((p) => [p.name + '。', p.hello, p.done, p.spot.say, ...(p.games || []).flatMap((g) => [g.ask, g.end]), ...p.flaps.map((f) => f.say), ...p.dinos.filter((d) => !d.thing).map(p.book.eatQ)]),
+  const LINES = [...Object.values(COMMON), ...BOOKS.flatMap((b) => [b.name + '。', ...Object.values(b.SAY)]), shadow, ...PAGES.flatMap((p) => [p.name + '。', p.hello, p.done, p.spot.say, ...(p.games || []).flatMap((g) => [g.ask, g.end, ...(g.rounds || []).map((r) => r[0])]), ...p.flaps.map((f) => f.say), ...p.dinos.filter((d) => !d.thing).map(p.book.eatQ)]),
     ...ALL.flatMap((d) => [d.name + '。', d.say, ...d.parts.map((x) => x[3]), ...(d.thing ? [] : [d.eat, d.when, d.clue, d.hid, find(d), long(d)])]),
     ...Object.values(FOOD).map((f) => f[1] + '。'), ...Object.values(GSAY), ...STORY.map((x) => x[2]), ...LAND.map((x) => x.name + '。')].filter(Boolean);
 
@@ -112,7 +117,7 @@
       $('#dAgain').onclick = () => ready(names, next); $('#dHome').onclick = leave;
     }
   }
-  const enter = (p) => ready([p.bg, ...p.dinos.map((d) => d.id + '.webp'), p.spot.poster].filter(Boolean), () => show(p, true));
+  const enter = (p) => ready([p.bg, ...p.dinos.map((d) => d.id + '.webp'), p.spot.poster, ...(p.games || []).flatMap((g) => [g.img, ...(g.rounds || []).flatMap((r) => r[1].map((id) => id + '.webp'))])].filter(Boolean), () => show(p, true));
 
   // ---------- 立体书页 ----------
   function show(p, first) {
@@ -290,7 +295,7 @@
   const GAMES = {
     // 挖化石：手指刷过的地方，沙子就没了
     dig(p, g) {
-      frame(p, `${g.icon} ${g.title || '小小挖掘师'}`, `<div class="dn-dig"><div class="pit">${img(ALL.find((d) => d.id === (g.find || 'skel')))}<canvas></canvas></div></div><div class="dn-meter"><i></i></div>`, 'digging');
+      frame(p, `${g.icon} ${g.title || '小小挖掘师'}`, `<div class="dn-dig"><div class="pit">${g.img ? `<img src="${urls[g.img]}" alt="化石" draggable="false">` : img(ALL.find((d) => d.id === (g.find || 'skel')))}<canvas></canvas></div></div><div class="dn-meter"><i></i></div>`, 'digging');
       const say = g.ask || GSAY.dig; $('#dAsk').onclick = () => talk(say); talk(say);
       const cv = $('.pit canvas'), im = $('.pit img'), x = cv.getContext('2d'), N = 40, M = 18; let need = null, total = 0, left = 0, last = null, over = false;
       const start = () => {
@@ -312,7 +317,7 @@
           for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) if (need[j * N + i] && Math.hypot((i + .5) * b.width / N - qx, (j + .5) * b.height / M - qy) < R * 1.1) { need[j * N + i] = false; left--; }
         }
         last = [px, py]; $('.dn-meter i').style.width = Math.min(100, (1 - left / total) / .88 * 100) + '%';
-        if (left / total < .12) { over = true; cv.classList.add('gone'); im.classList.add('found'); talk(g.end || GSAY.dug); if (g.find) return finish(p, g); finish(p, g, '<button class="big" id="dLand">🌍 拼大陆</button>'); $('#dLand').onclick = () => { ctx.fx.tap(); GAMES.pangea(p, { id: 'pangea' }); }; }
+        if (left / total < .12) { over = true; cv.classList.add('gone'); im.classList.add('found'); talk(g.end || GSAY.dug); if (g.find || g.img) return finish(p, g); finish(p, g, '<button class="big" id="dLand">🌍 拼大陆</button>'); $('#dLand').onclick = () => { ctx.fx.tap(); GAMES.pangea(p, { id: 'pangea' }); }; }
       };
       let on = false; cv.onpointerdown = (e) => { on = true; last = null; try { cv.setPointerCapture(e.pointerId); } catch (x) { } rub(e); }; cv.onpointermove = (e) => { if (on) rub(e); }; cv.onpointerup = cv.onpointercancel = () => { on = false; last = null; };
       Promise.race([im.decode(), new Promise((r) => setTimeout(r, 1200))]).catch(() => { }).then(() => { start(); window.onresize = () => { if (!cv.isConnected) window.onresize = null; else if (!over) start(); }; });
@@ -370,7 +375,7 @@
     },
     // 手电筒：黑黑的深海，光照到哪里，才看得见哪里
     torch(p, g) {
-      const got = [], AT = { colos: [50, 22, 40], angler: [15, 50, 18], gulper: [36, 82, 42], dumbo: [83, 72, 17], atolla: [66, 55, 9] };
+      const got = [], AT = g.at || { colos: [50, 22, 40], angler: [15, 50, 18], gulper: [36, 82, 42], dumbo: [83, 72, 17], atolla: [66, 55, 9] };
       frame(p, `${g.icon} ${g.name}`, `<div class="dn-torch"><img class="b" src="${urls[p.bg]}" alt="" draggable="false">${p.dinos.map((d) => `<div class="t" data-id="${d.id}" style="left:${AT[d.id][0]}%;top:${AT[d.id][1]}%;width:${AT[d.id][2]}%">${img(d)}</div>`).join('')}<div class="night"></div>${p.dinos.map((d) => `<b class="n" data-id="${d.id}" style="left:${AT[d.id][0]}%;top:${AT[d.id][1]}%">${d.name}</b>`).join('')}</div><div class="dn-found">${p.dinos.map((d) => `<span data-id="${d.id}">？</span>`).join('')}</div>`, 'lighting');
       const box = $('.dn-torch'), say = () => talk(g.ask); $('#dAsk').onclick = say; say(); let over = false;
       const move = (e) => {
@@ -386,20 +391,32 @@
     },
     // 比一比：所有恐龙用同一个比例画出来
     big(p, g) {
-      const R = [['long', ['diplo', 'brachi', 'stego'], 'diplo'], ['tall', ['allo', 'brachi', 'diplo'], 'brachi'], ['small', ['cerato', 'compy', 'allo'], 'compy']]; let i = 0;
+      const R = g.rounds || [['long', ['diplo', 'brachi', 'stego'], 'diplo'], ['tall', ['allo', 'brachi', 'diplo'], 'brachi'], ['small', ['cerato', 'compy', 'allo'], 'compy']]; let i = 0;
       const ask = () => {
-        const [k, ids, ok] = R[i], ds = shuffle(ids).map((id) => p.dinos.find((d) => d.id === id)); let busy = false;
-        frame(p, `📏 比一比 ${i + 1}/${R.length}`, `<h2>${GSAY[k]}</h2><div class="dn-race"></div>`, 'racing'); $('#dAsk').onclick = () => { if (!busy) talk(GSAY[k]); }; talk(GSAY[k]);
+        const [k, ids, ok] = R[i], q = GSAY[k] || k, ds = shuffle(ids).map((id) => ALL.find((d) => d.id === id)); let busy = false;
+        frame(p, `📏 比一比 ${i + 1}/${R.length}`, `<h2>${q}</h2><div class="dn-race"></div>`, 'racing'); $('#dAsk').onclick = () => { if (!busy) talk(q); }; talk(q);
         const box = $('.dn-race'); box.innerHTML = ds.map((d) => `<button data-id="${d.id}">${img(d)}<b>${d.name}</b><small>${d.size}</small></button>`).join('');
         const fit = () => { const tall = innerHeight > innerWidth, ims = $$('.dn-race img'), r = (n) => n.naturalHeight / n.naturalWidth, H = ds.map((d, j) => d.len * r(ims[j])), m = tall ? Math.min(box.clientWidth * .94 / Math.max(...ds.map((d) => d.len)), (box.clientHeight - 190) / H.reduce((a, b) => a + b)) : Math.min((box.clientWidth - 60) / ds.reduce((a, d) => a + Math.max(d.len, 3), 0), (box.clientHeight - 90) / Math.max(...H)); ims.forEach((n, j) => { n.style.width = ds[j].len * m + 'px'; }); };
-        Promise.all($$('.dn-race img').map((n) => n.decode().catch(() => { }))).then(() => { if (box.isConnected) fit(); }); window.onresize = () => { if (box.isConnected) fit(); else window.onresize = null; };
+        Promise.all($$('.dn-race img').map((n) => n.complete || new Promise((r) => { n.onload = n.onerror = r; }))).then(() => { if (box.isConnected) fit(); }); window.onresize = () => { if (box.isConnected) fit(); else window.onresize = null; };
         $$('.dn-race button').forEach((b) => b.onclick = () => {
           if (busy || b.classList.contains('out')) return; if (b.dataset.id !== ok) { ctx.fx.bad(); b.classList.add('out'); return talk(COMMON.no); }
-          busy = true; ctx.fx.ok(); box.classList.add('done'); b.classList.add('yes'); const d = p.dinos.find((x) => x.id === ok);
-          after([COMMON.yes, long(d)], () => { if (++i < R.length) ask(); else { talk(GSAY.bigEnd); finish(p, g); } });
+          busy = true; ctx.fx.ok(); box.classList.add('done'); b.classList.add('yes'); const d = ALL.find((x) => x.id === ok);
+          after([COMMON.yes, long(d)], () => { if (++i < R.length) ask(); else { talk(g.rounds ? g.end : GSAY.bigEnd); finish(p, g); } });
         });
       };
       ask();
+    },
+    // 打扫干净：把画面上的东西一个一个点掉（帮大鱼洗澡、捡垃圾）
+    clean(p, g) {
+      const by = (id) => ALL.find((d) => d.id === id), L = g.items; let n = 0;
+      frame(p, `${g.icon} ${g.title || g.name}`, `<div class="dn-clean ${g.who ? 'wash' : 'beach'}"><img class="b" src="${urls[p.bg]}" alt="" draggable="false"><div class="on">${g.who ? img(by(g.who), 'w') : ''}${L.map(([i, x, y], k) => `<button data-n="${k}" style="left:${x}%;top:${y}%" aria-label="点一点">${i}</button>`).join('')}${g.mover ? `<div class="mv">${img(by(g.mover))}</div>` : ''}</div>${g.mover ? '' : '<div class="bin">🗑️</div>'}</div><div class="dn-meter"><i></i></div>`, 'cleaning');
+      const say = () => talk(g.ask), mv = $('.dn-clean .mv'), bin = $('.dn-clean .bin'); $('#dAsk').onclick = say; say();
+      $$('.dn-clean button').forEach((b) => b.onclick = () => {
+        if (b.classList.contains('gone')) return; ctx.fx.ok(); b.classList.add('gone'); n++;
+        if (mv) { mv.style.left = b.style.left; mv.style.top = b.style.top; } else { const a = b.getBoundingClientRect(), c = bin.getBoundingClientRect(); b.style.setProperty('--dx', c.left + c.width / 2 - a.left - a.width / 2 + 'px'); b.style.setProperty('--dy', c.top - a.top + 'px'); replay(bin, 'hop'); }
+        $('.dn-meter i').style.width = n / L.length * 100 + '%';
+        if (n < L.length) talk(String(n)); else { $('.dn-clean').classList.add('done'); $('#dAsk').onclick = () => talk(g.end); talk(g.end); finish(p, g); }
+      });
     },
     // 排故事：按先后点四张图
     story(p, g) {

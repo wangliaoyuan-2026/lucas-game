@@ -9,7 +9,7 @@ VOICES = {'zh': ('zh-CN-YunxiaNeural', '-4%'), 'en': ('en-US-AnaNeural', '-12%')
 items = json.loads(subprocess.run(['node', str(ROOT / 'tools/collect_speech.js')], capture_output=True, text=True, check=True).stdout)
 
 # 多音字：念的时候换成同音字，屏幕上的字不变
-SOUND = {'宽咽': '宽烟'}
+SOUND = {'宽咽': '宽烟', '冠海豹': '关海豹'}
 
 def path(key):
     fix = 'sound' if any(w in key for w in SOUND) else ''

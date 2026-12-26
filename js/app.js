@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.3.1';
+  const VERSION = 'v2.4.0';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -268,26 +268,27 @@
       const st = Object.values(D.stars).reduce((a, b) => a + b, 0);
       return `⭐ ${st} · 已过 ${Object.keys(D.stars).length}/${sj.levels.length} 关`;
     };
+    // 进度条：过了几关、拿到几张卡、几枚徽章
+    const full = (id) => id === 'idiom' ? IdiomGame.BADGES.filter((b) => S.idiom.best >= b[0]).length / IdiomGame.BADGES.length : id === 'dino' ? S.dino.cards.length / DinoBook.DINOS.length : Object.keys(S[id].stars).length / SUBJECTS[id].levels.length;
     screen(`
       <header class="bar world-bar">
         <div class="pill">⭐ ${totalStars()}</div>
         <div class="world-title">Lucas 的探险世界</div>
-        <button class="gear" id="gear" aria-label="家长">⚙️</button>
+        <button class="gear" id="gear" aria-label="家长"><svg viewBox="0 0 24 24"><path fill="#8a5a24" fill-rule="evenodd" d="M10 1h4l.6 3 2 .9L19.200 3.200l2.600 2.600-1.700 2.600.9 2L24 11v3l-3 .6-.9 2 1.700 2.600-2.600 2.600-2.600-1.700-2 .9L14 24h-4l-.6-3-2-.9-2.600 1.700-2.600-2.600 1.700-2.600-.9-2L0 14v-3l3-.6.9-2-1.700-2.600 2.600-2.600L7.400 4.900l2-.9zM12 8a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z"/></svg></button>
       </header>
       <div class="world">
-        <div class="waves"></div>
-        <span class="cloud c1">☁️</span><span class="cloud c2">☁️</span><span class="cloud c3">☁️</span>
-        <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M13 29 Q25 12 38 27 Q50 12 63 27 Q75 12 87 29 Q95 55 80 78 Q65 96 50 78 Q35 96 20 78"/></svg>
-        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 13 Q50 4 74 13 Q90 25 74 37 Q50 46 26 37 Q10 49 26 61 Q50 70 74 61 Q80 80 50 84"/></svg>
+        <div class="sun"></div>
+        <svg class="routes land" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M13 32 Q25 20 38 32 Q50 44 63 32 Q75 20 87 32 Q99 58 79 80 Q64 94 50 82 Q36 70 21 80"/></svg>
+        <svg class="routes port" viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M26 13 Q50 4 74 13 Q92 25 74 37 Q50 46 26 37 Q8 49 26 61 Q50 70 74 61 Q84 78 50 86"/></svg>
         ${MapArt.ISLANDS.map((t) => `
-          <button class="isle ${t.open ? '' : 'locked'}" data-id="${t.id}">
-            ${MapArt.island(t)}
+          <button class="isle ${t.open ? '' : 'locked'}" data-id="${t.id}" style="--c:${t.castle.roof}">
+            ${MapArt.island(t.id)}
             ${cur.key === t.id ? `<div class="me">${rider('kitty', 'happy')}</div>` : ''}
-            <span class="isle-label"><b>${t.name}</b><small>${t.open ? prog(t.id) : t.sub}</small></span>
+            <span class="isle-label"><b>${t.name}</b><small>${t.open ? prog(t.id) : t.sub}</small>${t.open ? `<span class="isle-bar"><i style="width:${full(t.id) * 100}%"></i></span>` : ''}</span>
             ${t.open ? '' : '<span class="isle-lock">🔒</span>'}
           </button>`).join('')}
         <button class="harbor" id="garage">
-          <span class="harbor-art"><span class="ship">🚢</span><span class="dock">🎁</span></span>
+          ${MapArt.island('harbor')}
           <span class="isle-label"><b>宝物港口</b><small>🚗${S.cars.length} 💌${S.cards.length} 🧲${S.magnets.length}</small></span>
         </button>
         <div class="vhome"><span class="vstat"></span></div>
