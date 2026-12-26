@@ -27,7 +27,7 @@
 
   // ---------- 下载（单独的缓存，不会因为游戏更新而重新下载） ----------
   // 分成很多小包：下好一包就能用一包；断网自动重试，下次打开接着下
-  let index = null, loading = null, failing = false; const packs = {}, decoded = new Map(), urgent = new Set();
+  let index = null, loading = null, failing = false; const packs = {}, decoded = new Map(), urgent = new Set(), flight = {}; let first = '', gaveUp = 0;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function grab(url, ms) {
     const ab = new AbortController(), t = setTimeout(() => ab.abort(), ms);
@@ -40,6 +40,8 @@
     try { if (c) await c.put(url, new Response(b.slice(0))); } catch (e) { }
     return b;
   }
+  // 同一包只下一次：排队下载和“马上要读”的下载共用
+  const take = (p) => packs[p.name] ? Promise.resolve() : flight[p.name] || (flight[p.name] = getPack(p).then((b) => { packs[p.name] = b; }).finally(() => { delete flight[p.name]; }));
   function load() {
     if (loading) return loading;
     loading = (async () => {
@@ -48,8 +50,9 @@
       const worker = async () => {
         let bad = 0;
         while (todo.length) {
-          const i = Math.max(0, todo.findIndex((p) => urgent.has(p.name))), p = todo.splice(i, 1)[0];   // 正要读的先下
-          try { packs[p.name] = await getPack(p); bad = 0; failing = false; } catch (e) { todo.push(p); failing = true; await sleep(Math.min(20000, 1500 * ++bad)); }
+          let i = todo.findIndex((p) => urgent.has(p.name)); if (i < 0 && first) i = todo.findIndex((p) => p.name.startsWith(first));   // 正要读的先下，然后是正在玩的那一类
+          const p = todo.splice(Math.max(0, i), 1)[0];
+          try { await take(p); bad = 0; failing = false; } catch (e) { todo.push(p); failing = true; await sleep(Math.min(20000, 1500 * ++bad)); }
         }
       };
       await Promise.all([worker(), worker(), worker()]);
@@ -91,5 +94,17 @@
       await new Promise((r) => setTimeout(r, (t - t0) * 1000));
     })().catch(() => { });
   }
-  window.Voice = { load, speak, stop, chunks, get failing() { return failing; }, get progress() { return index ? Object.keys(packs).length / index.packs.length : 0; }, get ready() { return !!index && Object.keys(packs).length === index.packs.length; }, has: (text, lang) => !!index && chunks(text, lang).every(entry) };
+  // 这句有童声、只是还没下好：马上下，最多等 ms 毫秒；等不到再用系统朗读（等不到之后的 20 秒内不再等）
+  function wait(text, lang, ms = 6000) {
+    if (Date.now() - gaveUp < 20000 || navigator.onLine === false) return null;
+    if (index) {
+      const ks = chunks(text, lang); if (!ks.length || !ks.every((k) => index.clips[k])) return null;
+      const need = [...new Set(ks.map((k) => index.clips[k][0]))].map((i) => index.packs[i]).filter((p) => !packs[p.name]); if (!need.length) return null;
+      need.forEach((p) => urgent.add(p.name));
+      return Promise.race([Promise.all(need.map(take)).then(() => true, () => false), sleep(ms).then(() => false)]).then((ok) => { if (!ok) gaveUp = Date.now(); return ok; });
+    }
+    return null;
+  }
+  const prefer = (group) => { first = group ? `pack-${group}-` : ''; };
+  window.Voice = { load, wait, prefer, speak, stop, chunks, get failing() { return failing; }, get progress() { return index ? Object.keys(packs).length / index.packs.length : 0; }, get ready() { return !!index && Object.keys(packs).length === index.packs.length; }, has: (text, lang) => !!index && chunks(text, lang).every(entry) };
 })();

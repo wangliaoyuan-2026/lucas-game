@@ -84,7 +84,7 @@
 
   // ---------- 立体书园：书架上选一本书 ----------
   function open(c) {
-    ctx = c; me = ctx.begin(); const D = my();
+    ctx = c; me = ctx.begin(); const D = my(); if (window.Voice) Voice.prefer('dino');   // 先下载立体书的声音
     ctx.screen(`<div class="dn dn-hub"><header class="bar"><button class="pill" id="back">◀ 世界地图</button><div class="dn-title">📚 立体书园</div><span class="pill ghosty">🃏 ${D.cards.length}/${DINOS.length}</span></header>
       <div class="dn-shelf">${BOOKS.map((b) => `<button class="dn-bk ${b.id}" data-id="${b.id}"><i>${b.icon}</i><b>${b.name}</b><small>${b.sub}</small><em>🃏 ${b.dinos.filter((d) => D.cards.includes(d.id)).length}/${b.dinos.length}</em></button>`).join('')}<div class="dn-bk soon"><i>📖</i><b>新书</b><small>以后会有</small></div></div></div>`, 'bg-dino');
     $('#back').onclick = () => { ctx.fx.tap(); leave(); };

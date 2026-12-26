@@ -1,6 +1,6 @@
 // Lucas 的闯关乐园 —— 主程序
 (function () {
-  const VERSION = 'v2.3.0';
+  const VERSION = 'v2.3.1';
   const app = document.getElementById('app');
   const $ = (s, el = document) => el.querySelector(s);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -91,6 +91,11 @@
   function speakP(text, lang) {
     const v = window.Voice && Voice.speak(audio(), text, lang);   // 可爱童声；没有这一句才用系统朗读
     if (v) return v;
+    const w = window.Voice && Voice.wait(text, lang), my = vTok;   // 童声还在下载：等一小会儿，别马上换成机器声音
+    if (w) return w.then((ok) => (my !== vTok ? null : (ok && Voice.speak(audio(), text, lang)) || sysSpeak(text, lang)));
+    return sysSpeak(text, lang);
+  }
+  function sysSpeak(text, lang) {
     return new Promise((res) => {
       if (!('speechSynthesis' in window) || !text) return res();
       const en = lang === 'en';
